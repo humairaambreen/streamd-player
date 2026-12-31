@@ -21,10 +21,15 @@ sleep 6 && shoot look-home.png
 kill -0 $pid || { cat app.log; echo "streamd closed by itself"; exit 1; }
 ./streamd-linux-x64/bin/ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:d=30 -f lavfi -i sine=d=30 -c:v libx264 -pix_fmt yuv420p clip.mp4
 kill $pid; sleep 1
-"$app" "$PWD/clip.mp4" > app.log 2>&1 &
-pid=$!
-sleep 7 && shoot look-playing.png
-kill -0 $pid || { cat app.log; echo "streamd closed while playing"; exit 1; }
-cat app.log
-colours="$( (identify -format %k look-playing.png || magick identify -format %k look-playing.png) 2>/dev/null)"
-[ "$colours" -gt 200 ] || { echo "nothing was drawn ($colours colours)"; exit 1; }
+# Many times over, because a picture that fails to appear may only do so now and then.
+for try in $(seq 12); do
+    "$app" "$PWD/clip.mp4" > app.log 2>&1 &
+    pid=$!
+    sleep 5 && shoot look-playing.png
+    kill -0 $pid || { cat app.log; echo "streamd closed while playing"; exit 1; }
+    kill $pid
+    colours="$( (identify -format %k look-playing.png || magick identify -format %k look-playing.png) 2>/dev/null)"
+    echo "opened the video, time $try: $colours colours"
+    [ "$colours" -gt 200 ] || { cat app.log; echo "nothing was drawn"; exit 1; }
+    sleep 1
+done

@@ -7,7 +7,7 @@
 AppId={{6E1B7C52-3B7A-4E0C-9C2B-5D0F7B1F3A11}
 AppName=streamd
 AppVersion={#Version}
-AppPublisher=Humaira Ambreen
+AppPublisher=streamd
 AppPublisherURL=https://github.com/humairaambreen/streamd-player
 DefaultDirName={localappdata}\Programs\streamd
 DisableProgramGroupPage=yes

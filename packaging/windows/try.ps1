@@ -49,9 +49,21 @@ if ($p.HasExited) { throw "streamd closed by itself" }
 Stop-Process $p
 
 & "$app/bin/ffmpeg.exe" -v error -f lavfi -i testsrc2=s=1280x720:d=30 -f lavfi -i sine=d=30 -c:v libx264 -pix_fmt yuv420p clip.mp4
-$p = Start-Process $exe "`"$PWD\clip.mp4`"" -PassThru
-Watch-Consoles 8; Save-Screen look-playing.png
-if ($p.HasExited) { throw "streamd closed while playing" }
-Stop-Process $p
+# Many times over, because a picture that fails to appear may only do so now and then.
+foreach ($try in 1..8) {
+    $p = Start-Process $exe "`"$PWD\clip.mp4`"" -PassThru
+    Watch-Consoles 6; Save-Screen look-playing.png
+    if ($p.HasExited) { throw "streamd closed while playing" }
+    Stop-Process $p
+    # The left stripe of the test picture is pure red, wherever the window is.
+    $bmp = New-Object System.Drawing.Bitmap "$PWD/look-playing.png"
+    $red = 0
+    for ($x = 0; $x -lt $bmp.Width; $x += 16) { for ($y = 0; $y -lt $bmp.Height; $y += 16) {
+        $c = $bmp.GetPixel($x, $y); if ($c.R -gt 230 -and $c.G -lt 40 -and $c.B -lt 40) { $red++ } } }
+    $bmp.Dispose()
+    Write-Output "opened the video, time ${try}: $red red points"
+    if ($red -lt 20) { throw "nothing was drawn" }
+    Start-Sleep 1
+}
 Write-Output "console windows: $before before, $worst at most while streamd ran"
 if ($worst -gt $before) { throw "a console window appeared" }
