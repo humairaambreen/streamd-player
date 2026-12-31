@@ -13203,6 +13203,7 @@ fn run_window() -> anyhow::Result<()> {
     let options = eframe::NativeOptions {
         viewport: vp,
         renderer: eframe::Renderer::Glow,
+        centered: true,
         ..Default::default()
     };
 

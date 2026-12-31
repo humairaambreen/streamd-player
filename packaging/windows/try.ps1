@@ -15,7 +15,7 @@ $mesa = gh release view --repo pal1000/mesa-dist-win --json assets --jq '.assets
     Where-Object { $_ -match 'release-msvc\.7z$' } | Select-Object -First 1
 gh release download --repo pal1000/mesa-dist-win --pattern $mesa --output mesa.7z
 7z x mesa.7z -omesa -y | Out-Null
-Copy-Item mesa/x64/opengl32.dll, mesa/x64/libgallium_wgl.dll $app
+Copy-Item mesa/x64/*.dll $app
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @"

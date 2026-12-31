@@ -451,6 +451,10 @@ impl MpvPlayer {
 
         set_opt("vo", "libmpv");
         set_opt("hwdec", "auto-safe");
+        // mpv's own PipeWire output hangs, picture included, when PipeWire's library is installed
+        // without its settings. PipeWire desktops answer to PulseAudio too, so use that.
+        #[cfg(target_os = "linux")]
+        set_opt("ao", "pulse,alsa,jack,null");
         set_opt("ytdl", "yes");
         set_opt("ytdl-format", "bestvideo[height<=2160]+bestaudio/best");
         set_opt(
