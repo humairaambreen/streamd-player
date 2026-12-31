@@ -681,7 +681,7 @@ fn kokoro_sid_for_lang(code: &str, is_male: bool) -> u32 {
     }
 }
 
-/// Returns the `--kokoro-lang` flag value for espeak-ng phonemization (skips 8 MB EN/ZH lexicon load!).
+/// Returns the `--kokoro-lang` flag value for espeak-ng phonemization (skips 8 MB EN/ZH lexicon load).
 fn kokoro_lang_arg(code: &str) -> Option<&'static str> {
     match code {
         "hi" => Some("hi"),
@@ -1066,7 +1066,7 @@ async fn download_single_file_parallel(
                             Ok(r) => {
                                 let st = r.status();
                                 last_e = format!("HTTP {st}");
-                                // If HuggingFace signed CDN URL expired (401/403/429), refresh redirect URL!
+                                // If HuggingFace signed CDN URL expired (401/403/429), refresh redirect URL.
                                 if matches!(
                                     st,
                                     StatusCode::UNAUTHORIZED
@@ -1440,7 +1440,7 @@ fn find_exact_in_dir_recursive(dir: &Path, target: &str, depth: usize) -> Option
 }
 
 pub(crate) fn find_worker_bin(names: &[&str]) -> Option<(PathBuf, Option<PathBuf>)> {
-    // Respect exact priority order of `names` (e.g. llama-server > llama-completion > llama-cli)!
+    // Respect exact priority order of `names` (e.g. llama-server > llama-completion > llama-cli).
     let models_root = ai_models_dir();
     let search_roots = [
         models_root.join(SHERPA_RUNTIME_DIR),
@@ -1631,7 +1631,7 @@ fn detect_speech_segments(wav_path: &Path, total_dur: f64) -> Vec<(f64, f64)> {
         raw_speech.push((0.0, total_dur));
     }
 
-    // Keep segments natural sentence length (<= 7.5 s) so zero speech is truncated!
+    // Keep segments natural sentence length (<= 7.5 s) so zero speech is truncated.
     let mut segs = Vec::new();
     for (mut s, e) in raw_speech {
         while e - s > 8.0 {
@@ -1755,7 +1755,7 @@ fn download_web_audio(page_url: &str, work_dir: &Path) -> Option<PathBuf> {
 }
 
 /// Persistent local llama-server child process: loads the translation model ONCE (~2-4s)
-/// and serves every segment translation in ~0.5-1.0s over loopback HTTP, freeing VRAM on Drop!
+/// and serves every segment translation in ~0.5-1.0s over loopback HTTP, freeing VRAM on Drop.
 /// Translation backend: an on-device llama-server, or a cloud chat API from Settings.
 struct LlamaTranslator {
     child: Option<crate::dub_engine::Worker>,
@@ -1870,7 +1870,7 @@ fn parse_vtt_or_srt_cues(raw: &str) -> Vec<TimedLine> {
         if let Some((lhs, rhs)) = l.split_once("-->") {
             if let (Some(start), Some(end)) = (parse_sub_ts(lhs), parse_sub_ts(rhs)) {
                 i += 1;
-                // YouTube VTT Cue 1 often has a single blank line right after the timestamp!
+                // YouTube VTT Cue 1 often has a single blank line right after the timestamp.
                 if i < lines.len()
                     && lines[i].trim().is_empty()
                     && i + 1 < lines.len()
@@ -2133,7 +2133,7 @@ fn clean_tts_text(raw: &str, lang_code: &str) -> String {
 
 /// Replaces formal textbook Shudh Hindi words with natural everyday spoken Indian Hinglish
 /// (in Devanagari) so dubbed movie & YouTube dialogue sounds genuinely conversational — never
-/// like a formal news bulletin!
+/// like a formal news bulletin.
 fn casualize_hindi_dub(input: &str) -> String {
     let mut s = input.to_string();
     const REPLACEMENTS: &[(&str, &str)] = &[
@@ -2242,7 +2242,7 @@ fn casualize_hindi_dub(input: &str) -> String {
 }
 
 /// Strips any leaked prompt labels (`English:`, `Hindi:`, `Example:`) and enforces a strict
-/// spoken-length ceiling so a runaway LLM completion can NEVER create 30-second audio clips!
+/// spoken-length ceiling so a runaway LLM completion can never create 30-second audio clips.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Script {
     Latin,
@@ -2390,7 +2390,7 @@ fn sanitize_translated_line(raw: &str, src_text: &str, lang_code: &str) -> Optio
     if !script_matches_target(&s, lang_code) {
         return None;
     }
-    // Hard length guard (in Unicode chars): never allow > 2.3x source length!
+    // Hard length guard (in Unicode chars): never allow > 2.3x source length.
     let src_chars = src_text.chars().count().max(25);
     let max_chars = ((src_chars as f32 * 2.3) as usize).clamp(60, 260);
     if s.chars().count() > max_chars {
@@ -2553,7 +2553,7 @@ impl LlamaTranslator {
         .stderr(Stdio::null());
 
         let child = crate::dub_engine::Worker::spawn(&mut cmd).ok()?;
-        // Generous 60s cold-disk startup budget so llama-server NEVER prematurely falls back to CLI!
+        // Generous 60s cold-disk startup budget so llama-server never prematurely falls back to CLI.
         let deadline = Instant::now() + Duration::from_secs(60);
         while Instant::now() < deadline {
             if let Ok(Some(_)) = child.try_wait() {
@@ -2656,7 +2656,7 @@ impl LlamaTranslator {
     }
 
     /// Translates a single line using `/v1/chat/completions` (HY-MT1.5 native ChatML template ->
-    /// clean `<|im_end|>` EOS, zero runaway loops, ~1.5s/line with `cache_prompt: true`!).
+    /// clean `<|im_end|>` EOS, zero runaway loops, ~1.5s/line with `cache_prompt: true`).
     fn translate(
         &self,
         text: &str,
@@ -2704,8 +2704,8 @@ impl LlamaTranslator {
         sanitize_translated_line(&content, text, target_lang_code)
     }
 
-    /// Translates an entire 15s chunk (2–4 lines) in ONE single batched ChatML call!
-    /// Parses numbered responses robustly and NEVER discards valid lines if one line is missing.
+    /// Translates an entire 15s chunk (2–4 lines) in one single batched ChatML call.
+    /// Parses numbered responses robustly and never discards valid lines if one line is missing.
     fn translate_batch(
         &self,
         lines: &[&str],
@@ -2788,7 +2788,7 @@ impl LlamaTranslator {
                 }
             }
         }
-        // Only fill any single missing line individually (NEVER discard valid batch lines!)
+        // Only fill any single missing line individually (never discard valid batch lines)
         for i in 0..lines.len() {
             if out[i].is_none() {
                 out[i] = self.translate(lines[i], None, target_lang_code, target_lang_name);
@@ -2799,7 +2799,7 @@ impl LlamaTranslator {
 
     /// Pace- & speaker-aware dubbing translation for movie/YouTube dialogue turns.
     /// Passes speaking pace (`fast` / `normal` / `slow`) and speaker ID (`S1`, `S2`, ...) so fast
-    /// talkers get crisp concise lines and two arguing characters maintain sharp natural flow!
+    /// talkers get concise lines and two arguing characters maintain sharp natural flow.
     fn translate_dub_turns(
         &self,
         turns: &[DubLine],
@@ -4098,7 +4098,7 @@ pub(crate) fn trim_babble_tail(path: &Path) -> Option<f32> {
 }
 
 /// Builds a smooth, phase-preserving `atempo` chain for `tempo` in `0.65..=1.65`.
-/// Splits speeds > 1.32 into two gentle `sqrt(tempo)` passes so fast talkers stay crisp!
+/// Splits speeds > 1.32 into two gentle `sqrt(tempo)` passes so fast talkers stay crisp.
 fn build_atempo_chain(tempo: f64) -> String {
     let t = tempo.clamp(0.65, 1.65);
     if (t - 1.0).abs() <= 0.03 {
@@ -4548,7 +4548,7 @@ pub fn spawn_ai_pipeline(
             };
 
             if !cached_ready {
-                // Stage 1: Full-bandwidth 44.1 kHz studio UVR-MDX-NET vocal separation!
+                // Stage 1: Full-bandwidth 44.1 kHz studio UVR-MDX-NET vocal separation.
                 if do_dub && (!vocals_44k.is_file() || !bg_44k.is_file()) {
                     if low_ram {
                         chatterbox = None;
@@ -4632,7 +4632,7 @@ pub fn spawn_ai_pipeline(
                     }
                 }
 
-                // Stage 2 + 3: Audio-First Acoustic VAD + Multi-Speaker Fingerprinting + Whisper Turbo ASR + Conversational Dubbing Translation!
+                // Stage 2 + 3: Audio-First Acoustic VAD + Multi-Speaker Fingerprinting + Whisper Turbo ASR + Conversational Dubbing Translation.
                 if chunk_turns.is_empty() {
                     let mut raw_turns: Vec<DubTurn> = Vec::new();
                     if !do_dub && !source_subs.is_empty() {
@@ -4822,7 +4822,7 @@ pub fn spawn_ai_pipeline(
                                         let new_id = speaker_bank.len();
                                         let ref_24k =
                                             voice_dir.join(format!("speaker_{new_id}_ref.wav"));
-                                        // Extract a clean 24 kHz mono clip (up to 7s) of THIS actor's voice!
+                                        // Extract a clean 24 kHz mono clip (up to 7s) of this actor's voice.
                                         let clip_len = turn_dur.min(7.0);
                                         let _ = crate::proc::command("ffmpeg")
                                             .args([
@@ -5226,7 +5226,7 @@ pub fn spawn_ai_pipeline(
                 continue;
             }
 
-            // Lazy-load voice cloner ONLY when we actually have an uncached chunk with dialogue!
+            // Lazy-load voice cloner only when we actually have an uncached chunk with dialogue.
             if !cached_ready && !chunk_turns.is_empty() {
                 if let Some(cb_dir) = &chatterbox_dir {
                     if chatterbox.is_none() {
@@ -5677,7 +5677,7 @@ pub fn spawn_ai_pipeline(
                         break;
                     }
 
-                    // Look ahead to next turn to compute true available slot (including trailing pause!)
+                    // Look ahead to next turn to compute true available slot (including trailing pause)
                     let next_info = raw_synth.get(idx + 1).map(|(_, nt, _)| {
                         ((nt.start - c_start).max(0.0).min(c_dur), nt.speaker_id)
                     });
@@ -5747,7 +5747,7 @@ pub fn spawn_ai_pipeline(
                     };
 
                     // Match perceived vocal loudness to the original actor (whispers stay intimate,
-                    // shouting rises naturally over explosions/music!)
+                    // shouting rises naturally over explosions/music)
                     let gain = if v3.is_some() {
                         crate::dub_engine::match_level(src_clip, turn.orig_rms)
                     } else {
@@ -6274,8 +6274,8 @@ impl AiManager {
     }
 
     /// Session-relative download progress `(fraction 0..=1, combined speed_bps, extracting)`
-    /// strictly over the models being downloaded right now — ALWAYS starts at 0.0 (bottom-left)
-    /// even when updating an existing install!
+    /// strictly over the models being downloaded right now — always starts at 0.0 (bottom-left)
+    /// even when updating an existing install.
     pub fn tier_pack_progress(&self, tier: AiTier) -> (f32, u64, bool) {
         let mut total_b: u64 = 0;
         let mut done_b: u64 = 0;
@@ -6958,7 +6958,7 @@ Creating recognizer...
         assert_eq!(cues.len(), 1);
         assert_eq!(cues[0].text, "Hello Robert Pattinson speaks like that.");
 
-        // Real YouTube auto-caption rolling 2-line VTT (including blank line after Cue 1 timestamp!)
+        // Real YouTube auto-caption rolling 2-line VTT (including blank line after Cue 1 timestamp)
         let yt_rolling = "WEBVTT\nKind: captions\nLanguage: en\n\n00:00:00.100 --> 00:00:02.390 align:start position:0%\n\nThe<00:00:00.200><c> legendary</c><00:00:00.800><c> computer</c><00:00:01.200><c> scientist</c><00:00:01.800><c> Alan</c><00:00:02.200><c> K</c>\n\n00:00:02.390 --> 00:00:02.400 align:start position:0%\nThe legendary computer scientist Alan K\n\n\n00:00:02.400 --> 00:00:04.190 align:start position:0%\nThe legendary computer scientist Alan K\nonce<00:00:02.800><c> said,</c><00:00:03.300><c> the</c><00:00:03.400><c> only</c><00:00:03.700><c> way</c><00:00:03.800><c> to</c><00:00:03.900><c> predict</c><00:00:04.200><c> the</c>\n\n00:00:04.190 --> 00:00:04.200 align:start position:0%\nonce said, the only way to predict the\n\n\n00:00:04.200 --> 00:00:05.990 align:start position:0%\nonce said, the only way to predict the\nfuture<00:00:04.800><c> is</c><00:00:05.000><c> to</c><00:00:05.100><c> build</c><00:00:05.400><c> it.</c>\n";
         let yt_cues = parse_vtt_or_srt_cues(yt_rolling);
         let full_yt: String = yt_cues
@@ -7123,8 +7123,8 @@ Creating recognizer...
     #[test]
     #[ignore]
     fn test_real_end_to_end_hindi_dub() {
-        // Find a real cached YouTube raw_audio.* file on disk and run the EXACT spawn_ai_pipeline
-        // from start to first Hindi DubReady, proving real Devanagari Hindi + valid M4A audio!
+        // Find a real cached YouTube raw_audio.* file on disk and run the exact spawn_ai_pipeline
+        // from start to first Hindi DubReady, proving real Devanagari Hindi + valid M4A audio.
         let mut sample_audio: Option<PathBuf> = None;
         if let Ok(rd) = std::fs::read_dir(ai_cache_dir()) {
             for e in rd.flatten() {
@@ -7221,7 +7221,7 @@ Creating recognizer...
             "dubbed AAC must be strictly 48000 Hz!"
         );
 
-        // Verify REAL Devanagari Hindi text (U+0900..=U+097F) was translated — NOT English fallback!
+        // Verify real Devanagari Hindi text (U+0900..=U+097F) was translated — not English fallback.
         let work_dir = dub_path.parent().unwrap();
         let trans_raw = std::fs::read_to_string(work_dir.join(format!("trans_hi_s0_{}.json", src_dur.round() as i64)))
             .expect("trans_hi json");

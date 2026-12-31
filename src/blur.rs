@@ -232,7 +232,7 @@ impl GpuBlur {
             gl.disable(glow::BLEND);
             gl.active_texture(glow::TEXTURE0);
 
-            // 1. Copy region from active framebuffer via glCopyTexSubImage2D (works with macOS sRGB FBO 0!)
+            // 1. Copy region from active framebuffer via glCopyTexSubImage2D (works with macOS sRGB FBO 0)
             gl.bind_framebuffer(glow::FRAMEBUFFER, dst_fbo);
             gl.bind_texture(glow::TEXTURE_2D, Some(st.src_tex));
             if st.src_w != w || st.src_h != h {
@@ -280,7 +280,7 @@ impl GpuBlur {
             gl.viewport(0, 0, bw, bh);
 
             // Pass 0: downsample + horizontal blur from src_tex -> fbo_b, then vertical -> fbo_a
-            // Scale blur radius smoothly with alpha so pause blur melts in gradually from sharp!
+            // Scale blur radius smoothly with alpha so pause blur melts in gradually from sharp.
             let r_scale = alpha.clamp(0.15, 1.0);
             gl.bind_framebuffer(glow::FRAMEBUFFER, Some(st.fbo_b));
             gl.bind_texture(glow::TEXTURE_2D, Some(st.src_tex));

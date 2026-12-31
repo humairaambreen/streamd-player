@@ -21,7 +21,7 @@ A locked folder can be saved as a single `.streamd` file and sent to someone. Th
 
 ## Locking the whole app
 
-In **Settings, Privacy** you can set a passphrase for opening streamd and encrypt everything it stores. On a Mac you can unlock with Touch ID, on Windows with Windows Hello.
+In **Settings, Privacy** you can set a passphrase for opening streamd and encrypt everything it stores. While a finished dub is playing, its sound is briefly on disk unencrypted, because the player has to read it. On a Mac you can unlock with Touch ID, on Windows with Windows Hello.
 
 ## The details
 

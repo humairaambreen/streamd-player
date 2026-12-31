@@ -520,7 +520,7 @@ fn is_video_ext(path: &Path) -> bool {
     )
 }
 
-/// Opens ONE native dialog that lets the user select ANY file OR ANY folder on macOS!
+/// Opens one native dialog that lets the user select any file or any folder on macOS.
 #[cfg(target_os = "macos")]
 fn set_macos_mini_over_fullscreen(enable: bool) {
     use objc2::MainThreadMarker;
@@ -537,7 +537,7 @@ fn set_macos_mini_over_fullscreen(enable: bool) {
         .or_else(|| app.windows().firstObject());
     if let Some(w) = win {
         if enable {
-            // Float across all macOS Spaces AND over native fullscreen apps!
+            // Float across all macOS Spaces and over native fullscreen apps.
             w.setCollectionBehavior(
                 NSWindowCollectionBehavior::CanJoinAllSpaces
                     | NSWindowCollectionBehavior::FullScreenAuxiliary,
@@ -854,7 +854,7 @@ fn paint_frosted(
     }
 }
 
-/// Paints a texture rotated by 0/90/180/270 degrees directly on GPU (0ms, zero CPU copy!).
+/// Paints a texture rotated by 0/90/180/270 degrees directly on GPU (0ms, zero CPU copy).
 fn paint_rotated_image(
     p: &egui::Painter,
     rect: Rect,
@@ -921,7 +921,7 @@ fn paint_copy_area_graph(p: &egui::Painter, rect: Rect, hist: &[(f32, f32)], ym:
         return;
     }
     let a_u8 = |v: f32| (v.clamp(0.0, 1.0) * alpha * 255.0) as u8;
-    // Subtle dark gradient backdrop (`rgba(15,15,16,0.45)` -> `rgba(11,11,12,0.55)`) — zero border!
+    // Subtle dark gradient backdrop (`rgba(15,15,16,0.45)` -> `rgba(11,11,12,0.55)`) — zero border.
     paint_fade_v(
         p,
         rect,
@@ -955,7 +955,7 @@ fn paint_copy_area_graph(p: &egui::Painter, rect: Rect, hist: &[(f32, f32)], ym:
         let y_max = ym.max(1.0);
 
         // Always anchor cleanly at the bottom-left corner `(0.0, 0.0)` and keep strictly monotonic X
-        // so the curve rises smoothly from the bottom-left with ZERO center glitches or hidden ends!
+        // so the curve rises smoothly from the bottom-left with no center glitches or hidden ends.
         let mut raw_pts: Vec<Pos2> = Vec::with_capacity(hist.len() + 2);
         let origin = Pos2::new(rect.left(), base);
         raw_pts.push(origin);
@@ -1144,7 +1144,7 @@ fn icon_btn(
     draw: impl FnOnce(&egui::Painter, Rect, Color32),
 ) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-    // Pure vector brightness feedback on hover (NO gray box!)
+    // Pure vector brightness feedback on hover (no gray box)
     let col = if resp.hovered() {
         Color32::WHITE
     } else {
@@ -1709,8 +1709,8 @@ fn draw_close_x_small(p: &egui::Painter, r: Rect, col: Color32) {
 }
 
 /// Exact 1:1 GPU vector port of the "Twin trace" sharp-cornered loader from `twin_trace_counter(1).html`.
-/// Keeps the spinning comet length strictly `< 0.38` of perimeter so the two opposite traces NEVER
-/// touch or look "already complete" until the `100%` cubic Hermite finish seals the sharp square!
+/// Keeps the spinning comet length strictly `< 0.38` of perimeter so the two opposite traces never
+/// touch or look "already complete" until the `100%` cubic Hermite finish seals the sharp square.
 fn twin_trace_arc_norm(t: f64, off_norm: f32) -> (f32, f32) {
     let ease = |u: f32| -> f32 {
         if u < 0.5 {
@@ -1731,7 +1731,7 @@ fn twin_trace_arc_norm(t: f64, off_norm: f32) -> (f32, f32) {
 }
 
 /// Renders one trace arc along the sharp square perimeter as a single smooth GPU vertex-colored
-/// quad ribbon (zero banding, zero overlapping segment caps, razor-sharp 90° miter corners!).
+/// quad ribbon (zero banding, zero overlapping segment caps, razor-sharp 90° miter corners).
 fn draw_twin_trace_arc_range(
     p: &egui::Painter,
     center: Pos2,
@@ -1775,7 +1775,7 @@ fn draw_twin_trace_arc_range(
     };
 
     // Split [a, b] strictly at square edge boundaries (k * side) and paint each straight edge
-    // span as a clean vertex-interpolated GPU quad ribbon (extended by hw at corners for sharp miters)!
+    // span as a clean vertex-interpolated GPU quad ribbon (extended by hw at corners for sharp miters).
     let k_start = (a / side).floor() as i32;
     let k_end = (b / side).ceil() as i32;
     let mut mesh = Mesh::default();
@@ -1875,7 +1875,7 @@ fn ui_twin_trace(ui: &mut egui::Ui, _blur: &Option<Arc<GpuBlur>>, half: f32, col
 
 /// Maps real AI Dubbing pipeline status strings to smooth `(floor%, ceiling%)` progress bounds
 /// so the rolling counter advances continuously with real work — never leaping straight to 65%
-/// and never parking stuck at 99%!
+/// and never parking stuck at 99%.
 fn ai_stage_progress_bounds(status: &str) -> (f32, f32) {
     let s = status.trim();
     if s.starts_with("Syncing") || s.starts_with("Fetching") {
@@ -1896,7 +1896,7 @@ fn ai_stage_progress_bounds(status: &str) -> (f32, f32) {
         || s.starts_with("Dubbing voice")
         || s.starts_with("Generating ")
     {
-        // Parse `(k/N)` to advance smoothly across 76%..95%!
+        // Parse `(k/N)` to advance smoothly across 76%..95%.
         if let Some(lp) = s.find('(') {
             if let Some(rp) = s[lp..].find(')') {
                 if let Some((a, b)) = s[lp + 1..lp + rp].split_once('/') {
@@ -1936,11 +1936,11 @@ fn ai_stage_progress_bounds(status: &str) -> (f32, f32) {
 }
 
 /// Exact GPU port of `twin_trace_counter(1).html`:
-/// - Transparent background (floats cleanly over full-screen frosted blur, NO dark box!)
+/// - Transparent background (floats cleanly over full-screen frosted blur, no dark box)
 /// - Razor-thin `"thin"` system font digits matching the hairline square bars
 /// - Smooth NumberFlow rolling vertical odometer digits (0..100) with edge fade mask
 /// - Smooth stage-driven progress (never jumps straight to 65, never stalls at 99)
-/// - Cubic Hermite finish glide from live velocities -> soft fill sealing the square at 100!
+/// - Cubic Hermite finish glide from live velocities -> soft fill sealing the square at 100.
 struct TwinTraceCounter {
     started_at: f64,
     value: f32,
@@ -1970,7 +1970,7 @@ impl TwinTraceCounter {
         self.done_at = None;
     }
 
-    /// Triggers the cubic Hermite glide-to-rest + soft square fill animation (F = 1.9s) and rolls to 100!
+    /// Triggers the cubic Hermite glide-to-rest + soft square fill animation (F = 1.9s) and rolls to 100.
     fn trigger_finish(&mut self, now_s: f64) {
         if self.done_at.is_some() {
             return;
@@ -2038,7 +2038,7 @@ impl TwinTraceCounter {
                 self.trigger_finish(now_s);
             }
         } else {
-            // Smooth calm climb up to 88% (never blasting to 65 in 1s or stalling at 99!)
+            // Smooth calm climb up to 88% (never blasting to 65 in 1s or stalling at 99)
             let e = (now_s - self.started_at).max(0.0) as f32;
             let target = 88.0 * (1.0 - (-e / 4.2).exp());
             self.value = self.value.max(target).min(88.0);
@@ -2046,7 +2046,7 @@ impl TwinTraceCounter {
         self.update_digits(dt);
     }
 
-    /// Drives the counter smoothly from real AI pipeline stage bounds `(stage_lo, stage_hi)`!
+    /// Drives the counter smoothly from real AI pipeline stage bounds `(stage_lo, stage_hi)`.
     fn tick_staged(&mut self, now_s: f64, dt: f32, stage_lo: f32, stage_hi: f32) {
         if self.started_at <= 0.0 {
             self.reset(now_s, 20.0);
@@ -2056,10 +2056,10 @@ impl TwinTraceCounter {
         } else {
             let cap = stage_hi.clamp(stage_lo, 98.0);
             if self.value < stage_lo {
-                // Smooth readable glide up to the new stage floor (~14%/s so rolling digits are clearly visible!)
+                // Smooth readable glide up to the new stage floor (~14%/s so rolling digits are clearly visible)
                 self.value = (self.value + dt * 14.0).min(stage_lo);
             } else if self.value < cap - 0.4 {
-                // Gentle continuous asymptotic crawl within the active stage (never freezes, never hits 99 early!)
+                // Gentle continuous asymptotic crawl within the active stage (never freezes, never hits 99 early)
                 let rem = cap - self.value;
                 self.value += (rem * 0.14 * dt).min(dt * 2.2);
             }
@@ -2084,7 +2084,7 @@ impl TwinTraceCounter {
         let e = (now_s - self.started_at).max(0.0);
         let col = Color32::from_rgb(245, 244, 237);
 
-        // 1. Faint sharp square rail (alpha = 0.12) — transparent background, NO box!
+        // 1. Faint sharp square rail (alpha = 0.12) — transparent background, no box.
         p.rect_stroke(
             Rect::from_center_size(center, Vec2::splat(side)),
             CornerRadius::ZERO,
@@ -2100,7 +2100,7 @@ impl TwinTraceCounter {
             egui::StrokeKind::Middle,
         );
 
-        // 2. Twin trace (strictly separated arcs!) OR Hermite glide-to-rest + soft fill at 100%!
+        // 2. Twin trace (strictly separated arcs) or Hermite glide-to-rest + soft fill at 100%.
         if let Some(done_e) = self.done_at {
             const F_DUR: f32 = 1.9;
             let k = ((e - done_e) as f32 / F_DUR).clamp(0.0, 1.0);
@@ -3441,7 +3441,7 @@ impl StreamdApp {
         }
     }
 
-    /// Lazily loads thumbnails for any visible items around `center_idx` (works for 700+ item folders!).
+    /// Lazily loads thumbnails for any visible items around `center_idx` (works for 700+ item folders).
     fn hydrate_visible_thumbs(
         &mut self,
         items: &[LibraryItem],
@@ -3486,7 +3486,7 @@ impl StreamdApp {
         for it in to_load {
             self.thumb_requested.insert(it.source.clone());
             // First load persisted poster + resume thumbnails from disk cache (keeps ALL links &
-            // video frames permanently stored until the item is removed!)
+            // video frames permanently stored until the item is removed)
             let p_cache = thumb_cache_path(&it.source, true);
             let r_cache = thumb_cache_path(&it.source, false);
             let has_p_cache = secure::exists(&p_cache);
@@ -3511,7 +3511,7 @@ impl StreamdApp {
                     }
                 });
                 if has_p_cache {
-                    // For YouTube items, ensure we have the official cover thumbnail (upgrades any old mid-video capture!)
+                    // For YouTube items, ensure we have the official cover thumbnail (upgrades any old mid-video capture)
                     if !it.is_local
                         && !it.catalog_origin
                         && engine::extract_youtube_id(&it.source).is_some()
@@ -3883,7 +3883,7 @@ impl StreamdApp {
         });
         self.last_mouse_move = Instant::now();
 
-        // Decode full-resolution photo (including HEIC/HEIF/AVIF/DNG!) off the UI thread
+        // Decode full-resolution photo (including HEIC/HEIF/AVIF/DNG) off the UI thread
         let tx = self.photo_tx.clone();
         let egui_ctx = ctx.clone();
         std::thread::spawn(move || {
@@ -3962,7 +3962,7 @@ impl StreamdApp {
                 } else {
                     self.photo_viewer = None;
                     self.open_local_path(path, false);
-                    // Stay seamlessly at fullscreen and trigger 280ms fade-in once first frame is ready!
+                    // Stay at fullscreen and trigger 280ms fade-in once first frame is ready.
                     self.expand_t = 1.0;
                     self.morph_start = Instant::now() - Duration::from_secs(2);
                     self.pending_video_fade = true;
@@ -5096,7 +5096,7 @@ impl StreamdApp {
         self.last_mouse_move = Instant::now();
     }
 
-    /// Re-enters the already-warm paused session instantaneously (0ms reload, 0ms black flash!).
+    /// Re-enters the already-warm paused session instantaneously (0ms reload, 0ms black flash).
     fn resume_warm_session(&mut self, start_over: bool) {
         if let Some(mpv) = &self.mpv {
             if start_over {
@@ -5211,7 +5211,7 @@ impl StreamdApp {
             return;
         }
         // Pause immediately and read exact millisecond position; keep the live paused frame on screen
-        // for ~20-40ms while the exact frame texture finishes capturing so the poster thumbnail NEVER flashes!
+        // for ~20-40ms while the exact frame texture finishes capturing so the poster thumbnail never flashes.
         let exact_pos = if let Some(mpv) = &self.mpv {
             mpv.set_paused(true);
             let p = mpv.exact_position();
@@ -5230,7 +5230,7 @@ impl StreamdApp {
         self.save_library();
 
         if self.is_audio_session {
-            // Audio tracks already have their album art; no mpv video screenshot needed!
+            // Audio tracks already have their album art; no mpv video screenshot needed.
             self.morph_tex = self.find_item_thumb(&self.session_source);
             self.opts_open = false;
             self.studio_tab = None;
@@ -5268,7 +5268,7 @@ impl StreamdApp {
 
     fn finish_close_to_home(&mut self) {
         // Keep the active session warm while browsing Cover Flow.
-        // AND keep any active AI dubbing job running in background so the user can watch another movie!
+        // and keep any active AI dubbing job running in background so the user can watch another movie.
         if self.ai.pipeline_rx.is_some()
             && self.ai.active_job_source.as_deref() == Some(self.session_source.as_str())
         {
@@ -5303,8 +5303,8 @@ impl StreamdApp {
         // Discard pending imports before another media operation changes library context.
         // The bounded network worker can finish, but its result cannot navigate the new session.
         self.source_rx = None;
-        // Do NOT kill an active AI dubbing job when switching to another video/movie —
-        // flip it to background mode so it keeps dubbing smoothly to disk!
+        // Do not kill an active AI dubbing job when switching to another video/movie —
+        // flip it to background mode so it keeps dubbing smoothly to disk.
         if self.ai.pipeline_rx.is_some() {
             self.ai.background_mode.store(true, Relaxed);
         }
@@ -5440,7 +5440,7 @@ impl StreamdApp {
         });
     }
 
-    /// Collects keyboard actions inside `ctx.input`, then dispatches viewport commands OUTSIDE
+    /// Collects keyboard actions inside `ctx.input`, then dispatches viewport commands outside
     /// to prevent egui RwLock deadlocks on macOS fullscreen toggles.
     fn handle_shortcuts(&mut self, ctx: &egui::Context) {
         if self.player_open && self.opening.is_some() && ctx.input(|i| i.key_pressed(Key::Escape)) {
@@ -5469,8 +5469,8 @@ impl StreamdApp {
             return;
         }
         // While on the dubbing blur overlay:
-        // - Esc returns to Home while keeping dubbing running in the background!
-        // - ← / J jumps back 10s into already-dubbed audio when available!
+        // - Esc returns to Home while keeping dubbing running in the background.
+        // - ← / J jumps back 10s into already-dubbed audio when available.
         if self.dub_waiting_pause || self.dub_failed.is_some() {
             let (want_esc, want_back) = ctx.input(|i| {
                 (
@@ -5500,7 +5500,7 @@ impl StreamdApp {
                 return;
             }
         }
-        // Block other playback shortcuts while a full-screen blur overlay is active!
+        // Block other playback shortcuts while a full-screen blur overlay is active.
         if self.dub_waiting_pause
             || self.dub_finishing
             || self.dub_failed.is_some()
@@ -5612,7 +5612,7 @@ impl StreamdApp {
             }
         });
 
-        // Executed OUTSIDE ctx.input() so macOS fullscreen/window commands never deadlock!
+        // Executed outside ctx.input() so macOS fullscreen/window commands never deadlock.
         if want_mini_toggle {
             self.set_mini_player(!self.mini_player, ctx);
         }
@@ -5624,8 +5624,8 @@ impl StreamdApp {
         }
     }
 
-    /// Renders the real Cover Flow stage into `ui` (used both as the Home screen AND live behind
-    /// Video/Photo open/close morphs so reflections, blur, and labels NEVER pop or reload!).
+    /// Renders the real Cover Flow stage into `ui` (used both as the Home screen and live behind
+    /// Video/Photo open/close morphs so reflections, blur, and labels never pop or reload).
     fn paint_home_stage(&mut self, ctx: &egui::Context, ui: &mut egui::Ui, interactive: bool) {
         if self.grid_mode {
             self.paint_grid_stage(ctx, ui);
@@ -5734,7 +5734,7 @@ impl StreamdApp {
 
         let _ = (dt, interactive);
         // Paint all cards + clean blurred glass floor reflections (including center card's reflection
-        // so the smooth #000 veil fades it gradually on open AND close with ZERO sudden pop!)
+        // so the smooth #000 veil fades it gradually on open and close with no sudden pop)
         for &idx in &order {
             let skip_body = !interactive && idx == cur_target;
             let d = idx as f32 - cur_pos;
@@ -5864,8 +5864,8 @@ impl StreamdApp {
                     cr
                 };
 
-                // Always draw the floor reflection (when enabled!) so the smooth #000 veil
-                // fades it in/out gradually with ZERO sudden pop!
+                // Always draw the floor reflection (when enabled) so the smooth #000 veil
+                // fades it in/out gradually with no sudden pop.
                 let rr = Rect::from_min_size(
                     Pos2::new(draw_cr.left(), draw_cr.bottom() + 2.0),
                     Vec2::new(draw_cr.width(), ref_h),
@@ -5995,7 +5995,7 @@ impl StreamdApp {
             return;
         };
 
-        // 520ms cubic ease-in-out Card <-> Fullscreen morph (matches Video player!)
+        // 520ms cubic ease-in-out Card <-> Fullscreen morph (matches Video player)
         let morph_p = (pv.morph_start.elapsed().as_secs_f32() / 0.52).clamp(0.0, 1.0);
         let exp = if pv.closing {
             1.0 - ease_in_out_cubic(morph_p)
@@ -6052,7 +6052,7 @@ impl StreamdApp {
                         pv.pan = Vec2::ZERO;
                     }
                 }
-                // Two-finger pinch zooms; two-finger horizontal swipe at 1x steps Next/Prev!
+                // Two-finger pinch zooms; two-finger horizontal swipe at 1x steps Next/Prev.
                 let zd = i.zoom_delta();
                 if (zd - 1.0).abs() > 0.002 {
                     pv.zoom = (pv.zoom * zd).clamp(1.0, 4.0);
@@ -6128,7 +6128,7 @@ impl StreamdApp {
         let mut zoom_delta_btn: f32 = 0.0;
         let mut pan_delta = Vec2::ZERO;
 
-        // Auto-hide Photo Viewer top/bottom chrome after 2.2s of mouse inactivity!
+        // Auto-hide Photo Viewer top/bottom chrome after 2.2s of mouse inactivity.
         let dt = ctx.input(|i| i.stable_dt).min(0.05);
         let ppos = ctx.input(|i| i.pointer.hover_pos());
         if ppos != self.last_mouse_pos {
@@ -6151,7 +6151,7 @@ impl StreamdApp {
             .show(ctx, |ui| {
                 let full_rect = ui.max_rect();
 
-                // Keep the REAL Cover Flow stage rendered behind the morphing photo with a smooth veil!
+                // Keep the real Cover Flow stage rendered behind the morphing photo with a smooth veil.
                 if exp < 0.99 {
                     self.paint_home_stage(ctx, ui, false);
                     ui.painter().rect_filled(
@@ -6170,7 +6170,7 @@ impl StreamdApp {
                 );
                 let card_box = if self.grid_mode { self.grid_origin.unwrap_or(card_box) } else { card_box };
 
-                // Smooth crossfade from previous photo on Next/Prev & Slideshow (zero re-morph!)
+                // Smooth crossfade from previous photo on Next/Prev & Slideshow (zero re-morph)
                 if let Some(ptex) = &prev_tex_opt {
                     if cf_p < 0.99 && !is_closing && exp >= 0.99 {
                         let base = fit_aspect_rect(full_rect, ptex.aspect_ratio());
@@ -6222,7 +6222,7 @@ impl StreamdApp {
                         rot,
                         Color32::from_rgba_unmultiplied(255, 255, 255, img_a),
                     );
-                    // Smoothly fade the card's bottom gradient & title out on open and back in on close!
+                    // Smoothly fade the card's bottom gradient & title out on open and back in on close.
                     let card_chrome_a = (1.0 - exp).powi(2).clamp(0.0, 1.0);
                     if card_chrome_a > 0.02 {
                         paint_fade_v(
@@ -6259,7 +6259,7 @@ impl StreamdApp {
                     }
                 }
 
-                // Hide chrome during open/close morph so nothing flashes!
+                // Hide chrome during open/close morph so nothing flashes.
                 if is_closing || exp < 0.92 {
                     return;
                 }
@@ -6514,7 +6514,7 @@ impl StreamdApp {
         let in_search = self.search_open && !self.search_query.trim().is_empty();
         let in_folder = if in_search { None } else { self.active_folder };
 
-        // Build global search matches across root library AND every folder when searching
+        // Build global search matches across root library and every folder when searching
         let search_matches: Vec<LibraryItem> = if in_search {
             search_library(&self.library, self.search_query.trim())
         } else {
@@ -6569,7 +6569,7 @@ impl StreamdApp {
             *c_target = total_cards - 1;
         }
 
-        // Allow scroll-wheel Cover Flow navigation EVEN when typing in the search bar!
+        // Allow scroll-wheel Cover Flow navigation even when typing in the search bar.
         let mut exit_folder = false;
         let mut remove_idx: Option<usize> = None;
         let can_dismiss = !in_search && (in_folder.is_some() || *c_target > 0);
@@ -6679,7 +6679,7 @@ impl StreamdApp {
         };
         self.hdrs_anim += (target_h - self.hdrs_anim) * (dt * 14.0).min(1.0);
 
-        // Smoothly animate card context menu blur IN and OUT (never snaps on unblur!)
+        // Smoothly animate card context menu blur IN and OUT (never snaps on unblur)
         if let Some(mi) = self.card_menu_idx {
             self.card_menu_visual_idx = Some(mi);
         }
@@ -6788,7 +6788,7 @@ impl StreamdApp {
         let mut menu_card_rect: Option<Rect> = None;
         let mut ai_modal_box_rect: Option<Rect> = None;
 
-        // Snapshot visible items & lazily hydrate thumbnails for ALL scrolled items (even in 700+ item folders!)
+        // Snapshot visible items & lazily hydrate thumbnails for ALL scrolled items (even in 700+ item folders)
         let items_slice: Vec<LibraryItem> = if in_search {
             search_matches
         } else if let Some(fi) = in_folder {
@@ -6804,7 +6804,7 @@ impl StreamdApp {
             cur_target.saturating_sub(1)
         };
         self.hydrate_visible_thumbs(&items_slice, center_item_idx, ctx);
-        // Smooth per-card poster <-> resume thumbnail crossfade + blur transition!
+        // Smooth per-card poster <-> resume thumbnail crossfade + blur transition.
         let mut any_thumb_anim = false;
         for (i, item) in items_slice.iter().enumerate() {
             let card_idx = if in_search || in_folder.is_some() {
@@ -6864,7 +6864,7 @@ impl StreamdApp {
             .frame(egui::Frame::NONE.fill(bg_fill))
             .show(ctx, |ui| {
                 let rect = ui.max_rect();
-                // Full-window crisp Background (image, SVG, animated GIF, or looping video — NO forced blur!)
+                // Full-window Background (image, SVG, animated GIF, or looping video — no forced blur)
                 if let Some(wp) = &bg_tex_opt {
                     let base = fit_aspect_rect(rect, wp.aspect_ratio());
                     let cover = (rect.width() / base.width())
@@ -6904,7 +6904,7 @@ impl StreamdApp {
                     }
                 }
 
-                // Folder breadcrumb bar when inside an isolated folder!
+                // Folder breadcrumb bar when inside an isolated folder.
                 if let Some((fname, count)) = &folder_header {
                     let top_r = Rect::from_min_size(
                         Pos2::new(rect.left() + 22.0, rect.top() + 16.0),
@@ -7336,7 +7336,7 @@ impl StreamdApp {
                             Color32::from_rgba_unmultiplied(255, 255, 255, 225)
                         };
                         if custom_card {
-                            // Unified translucent frosted input bar adapted to light/dark Card Wallpaper!
+                            // Unified translucent frosted input bar adapted to light/dark Card Wallpaper.
                             let tint = if card_is_dark {
                                 [1.0, 1.0, 1.0, 0.12]
                             } else {
@@ -7619,7 +7619,7 @@ impl StreamdApp {
                             (None, None) => (None, None),
                         };
 
-                        // Hug the media's natural aspect ratio directly — ZERO black bars, ZERO folder top strip!
+                        // Hug the media's natural aspect ratio directly — no black bars, no folder top strip.
                         let draw_cr = if let Some(p) = tex_a {
                             let ar = if let Some(r) = tex_b {
                                 p.aspect_ratio() + (r.aspect_ratio() - p.aspect_ratio()) * t_b
@@ -7639,7 +7639,7 @@ impl StreamdApp {
                                 } else if t_b >= 0.995 {
                                     ui.painter().image(r.id(), draw_cr, uv, Color32::WHITE);
                                 } else {
-                                    // Smooth crossfade + bell-curve GPU blur-in / blur-out transition!
+                                    // Smooth crossfade + bell-curve GPU blur-in / blur-out transition.
                                     ui.painter().image(p.id(), draw_cr, uv, Color32::WHITE);
                                     ui.painter().image(
                                         r.id(),
@@ -7684,7 +7684,7 @@ impl StreamdApp {
                             ui.painter()
                                 .rect_filled(draw_cr, CornerRadius::ZERO, CARD_DARK);
                         }
-                        // Update outer `cr` (do NOT shadow!) so the distance-dim overlay below hugs draw_cr exactly!
+                        // Update outer `cr` (do not shadow) so the distance-dim overlay below hugs draw_cr exactly.
                         cr = draw_cr;
 
                         if is_center && item.kind == MediaKind::Video && start_over_fade > 0.02 {
@@ -7774,7 +7774,7 @@ impl StreamdApp {
                             ui.painter().text(cr.center() + Vec2::new(0.0, cr.width() * 0.09 + 18.0), Align2::CENTER_CENTER, if open { "Unlocked" } else { "Locked" }, FontId::proportional((cr.width() * 0.045).clamp(11.0, 15.0)), Color32::from_gray(140));
                         }
 
-                        // Press-and-hold (380ms) OR right-click opens sleek card context menu!
+                        // Press-and-hold (380ms) or right-click opens card context menu.
                         let card_resp = ui.interact(
                             cr,
                             egui::Id::new(("cf_card", in_folder, idx)),
@@ -7855,7 +7855,7 @@ impl StreamdApp {
                             }
                         }
 
-                        // Clicking on the blurred area of the open card menu closes it smoothly!
+                        // Clicking on the blurred area of the open card menu closes it smoothly.
                         if self.card_menu_idx == Some(idx) && card_resp.clicked() {
                             self.card_menu_idx = None;
                         } else if !clicked_start_over
@@ -7877,7 +7877,7 @@ impl StreamdApp {
                             }
                         }
 
-                        // Smoothly animated frosted Action Overlay (blurs IN and unblurs OUT cleanly!)
+                        // Smoothly animated frosted Action Overlay (blurs IN and unblurs OUT cleanly)
                         if self.card_menu_visual_idx == Some(idx) && self.card_menu_t > 0.005 {
                             if self.card_menu_idx == Some(idx) {
                                 menu_card_rect = Some(cr);
@@ -8069,7 +8069,7 @@ impl StreamdApp {
                         }
                     }
 
-                    // Smooth delayed fade-in on side peek cards when entering/exiting a folder!
+                    // Smooth delayed fade-in on side peek cards when entering/exiting a folder.
                     let eff_dim = if !is_center {
                         1.0 - (1.0 - dim) * side_enter_fade
                     } else {
@@ -8127,7 +8127,7 @@ impl StreamdApp {
                     }
                 }
 
-                // Only show URL errors when Card 0 (the input card) is focused!
+                // Only show URL errors when Card 0 (the input card) is focused.
                 if !in_search
                     && in_folder.is_none()
                     && cur_target == 0
@@ -8171,7 +8171,7 @@ impl StreamdApp {
                             self.settings_open = !self.settings_open;
                             self.color_picker_target = None;
                         }
-                        // Smoothly animate Home icon's horizontal slot width so Search glides instead of snapping!
+                        // Smoothly animate Home icon's horizontal slot width so Search glides instead of snapping.
                         let ha = smoothstep(self.home_btn_t);
                         if ha > 0.01 {
                             ui.scope(|ui| {
@@ -8249,7 +8249,7 @@ impl StreamdApp {
                 });
 
                 // Left-Aligned Minimal Settings Panel (smoothly morphs height for HSV+Hex Color Picker,
-                // includes Reflection & Soft Edge toggles, crisp vector close buttons, click-outside closes!)
+                // includes Reflection & Soft Edge toggles, vector close buttons, click-outside closes)
                 // Minimal fade-in / fade-out Home toast (e.g. "Added to Home Screen")
                 if let Some((msg, since)) = self.home_toast.clone() {
                     let el = since.elapsed().as_secs_f32();
@@ -8343,7 +8343,7 @@ impl StreamdApp {
                 }
 
                 // Floating Zero-Border Frosted AI Auto Dubbing Overlay (matches Clear Library & Twin Trace
-                // aesthetic — NO outer box, NO borders; shows sleek Copy Graph `Area` curve while downloading!)
+                // aesthetic — no outer box, no borders; shows Copy Graph `Area` curve while downloading)
                 if self.ai_modal_t > 0.005 {
                     let aa = smoothstep(self.ai_modal_t);
                     paint_frosted(
@@ -8354,7 +8354,7 @@ impl StreamdApp {
                         aa,
                         false,
                     );
-                    // Swallow background clicks while open so cards behind the blur are never clicked!
+                    // Swallow background clicks while open so cards behind the blur are never clicked.
                     if self.ai_modal_open {
                         let _ = ui.interact(
                             rect,
@@ -8481,7 +8481,7 @@ impl StreamdApp {
                                 }
                             });
                         } else {
-                            // Clean floating centered typography (identical minimal feel to Clear Library!)
+                            // Clean floating centered typography (identical minimal feel to Clear Library)
                             ui.vertical_centered(|ui| {
                                 ui.spacing_mut().item_spacing = Vec2::new(0.0, 12.0);
                                 ui.label(
@@ -8680,7 +8680,7 @@ impl StreamdApp {
                     ctx.request_repaint_after(Duration::from_millis(80));
                 }
 
-                // Full-Window Frosted Clear Library Confirmation (smooth blur-in/out + 5s lock + click twice, zero gray boxes!)
+                // Full-Window Frosted Clear Library Confirmation (smooth blur-in/out + 5s lock + click twice, zero gray boxes)
                 if self.clear_confirm_t > 0.005 {
                     let ca = smoothstep(self.clear_confirm_t);
                     let rem = self
@@ -8783,7 +8783,7 @@ impl StreamdApp {
                 }
             });
 
-        // Click anywhere outside the open card menu dismisses it immediately (smooth unblur!)
+        // Click anywhere outside the open card menu dismisses it immediately (smooth unblur)
         if let Some(mr) = menu_card_rect {
             if ctx.input(|i| i.pointer.any_pressed()) {
                 if let Some(pos) = ctx.input(|i| i.pointer.interact_pos()) {
@@ -8793,7 +8793,7 @@ impl StreamdApp {
                 }
             }
         }
-        // Click anywhere outside the open AI Models modal closes it smoothly!
+        // Click anywhere outside the open AI Models modal closes it smoothly.
         if let Some(amr) = ai_modal_box_rect {
             if ctx.input(|i| i.pointer.any_pressed()) {
                 if let Some(pos) = ctx.input(|i| i.pointer.interact_pos()) {
@@ -8807,7 +8807,7 @@ impl StreamdApp {
                 }
             }
         }
-        // Click anywhere outside the open Settings panel (and outside gear icon) closes it!
+        // Click anywhere outside the open Settings panel (and outside gear icon) closes it.
         if let Some(sri) = start_remove_idx {
             self.removing_card = Some((sri, Instant::now()));
             ctx.request_repaint();
@@ -8816,7 +8816,7 @@ impl StreamdApp {
             if !self.library.iter().any(|x| x.source == pin_item.source) {
                 self.library.insert(0, pin_item);
                 // Inserting at index 0 shifts every existing top-level entry by +1; keep
-                // active_folder and carousel_target pointing at the same folder/card!
+                // active_folder and carousel_target pointing at the same folder/card.
                 if let Some(fi) = &mut self.active_folder {
                     *fi += 1;
                 }
@@ -9022,7 +9022,7 @@ impl StreamdApp {
                     self.pending_resume_pos = None;
                 }
             }
-            // Auto-extract embedded album art & auto-search synced lyrics for audio sessions!
+            // Auto-extract embedded album art & auto-search synced lyrics for audio sessions.
             if self.is_audio_session && self.snap.duration > 0.0 && !self.lyrics_auto_fetched {
                 self.lyrics_auto_fetched = true;
                 if let Some(s) = self.session.clone() {
@@ -9053,14 +9053,14 @@ impl StreamdApp {
                     self.start_lyrics_search(clean_q);
                 }
             }
-            // Automatically capture the 960px main poster frame (at ~15% into video) for side-peek cards!
+            // Automatically capture the 960px main poster frame (at ~15% into video) for side-peek cards.
             if !self.is_audio_session && self.snap.duration > 5.0 {
                 if let Some(s) = self.session.clone() {
                     let src = self.session_source.clone();
                     if self.poster_requested_for.as_deref() != Some(src.as_str()) {
                         self.poster_requested_for = Some(src.clone());
                         if !s.is_local && engine::extract_youtube_id(&src).is_some() {
-                            // Always fetch the official HD YouTube cover thumbnail!
+                            // Always fetch the official HD YouTube cover thumbnail.
                             self.spawn_youtube_poster(src, ctx);
                         } else {
                             let needs_poster = self
@@ -9096,7 +9096,7 @@ impl StreamdApp {
             }
         }
 
-        // Lush 520ms cubic ease-in-out Card <-> Fullscreen morph (clearly readable Apple TV feel!)
+        // 520ms cubic ease-in-out Card <-> Fullscreen morph (clearly readable Apple TV feel)
         let morph_p = (self.morph_start.elapsed().as_secs_f32() / 0.52).clamp(0.0, 1.0);
         self.expand_t = if self.closing_morph {
             1.0 - ease_in_out_cubic(morph_p)
@@ -9247,7 +9247,7 @@ impl StreamdApp {
             self.dub_counter.tick_staged(now_s, dt, s_lo, s_hi);
         }
 
-        // Smooth slow blur-in (680ms) and blur-out (600ms) for initial video loading!
+        // Smooth slow blur-in (680ms) and blur-out (600ms) for initial video loading.
         let want_load_blur = !self.closing_morph
             && self.pending_close_since.is_none()
             && self.expand_t >= 0.99
@@ -9357,7 +9357,7 @@ impl StreamdApp {
             .show(ctx, |ui| {
                 let full_rect = ui.max_rect();
 
-                // Aspect-locked Card <-> Fullscreen morph + receding/returning Cover Flow side cards!
+                // Aspect-locked Card <-> Fullscreen morph + receding/returning Cover Flow side cards.
                 let scale = (full_rect.width() / 960.0).clamp(0.85, 1.35);
                 let card_w = 400.0 * scale;
                 let card_h = card_w * 9.0 / 16.0;
@@ -9367,7 +9367,7 @@ impl StreamdApp {
                 // In grid mode the video grows out of (and shrinks back into) its own tile.
                 let card_box = if self.grid_mode { self.grid_origin.unwrap_or(card_box) } else { card_box };
 
-                // Keep the REAL Cover Flow stage rendered behind the morphing video with a smooth veil!
+                // Keep the real Cover Flow stage rendered behind the morphing video with a smooth veil.
                 if exp < 0.99 {
                     self.paint_home_stage(ctx, ui, false);
                     ui.painter().rect_filled(
@@ -9397,15 +9397,15 @@ impl StreamdApp {
                     ),
                 );
 
-                // 1. Live GPU mpv ONLY once morph is done AND mpv actually has media loaded & seeked
-                // (never flashes black or 0:00 / 0:00 while waiting for first frame!)
+                // 1. Live GPU mpv only once morph is done and mpv actually has media loaded & seeked
+                // (never flashes black or 0:00 / 0:00 while waiting for first frame)
                 let mpv_ready = !self.closing_morph
                     && exp >= 0.99
                     && self.snap.duration > 0.0
                     && self.pending_resume_pos.is_none();
                 if mpv_ready {
                     if self.is_audio_session {
-                        // Apple Music-style Audio Stage: Frosted album art backdrop + Cover + Live Synced Lyrics!
+                        // Apple Music-style Audio Stage: Frosted album art backdrop + Cover + Live Synced Lyrics.
                         let art_tex = self.find_item_thumb(&self.session_source);
                         if let Some(tex) = &art_tex {
                             let bg_r = fit_aspect_rect(full_rect, tex.aspect_ratio());
@@ -9501,7 +9501,7 @@ impl StreamdApp {
                             );
                         }
 
-                        // Right: Live Synced Lyrics (click any line to seek!)
+                        // Right: Live Synced Lyrics (click any line to seek)
                         if has_lyrics {
                             let lyr_rect = Rect::from_min_max(
                                 Pos2::new(
@@ -9575,7 +9575,7 @@ impl StreamdApp {
                         });
                     }
                 } else {
-                    // Morph video_rect directly with ZERO outer black side/top/bottom bars!
+                    // Morph video_rect directly with no outer black side/top/bottom bars.
                     let card_chrome_a = (1.0 - exp).powi(2).clamp(0.0, 1.0);
                     if let Some(tex) = &self.morph_tex {
                         ui.painter().image(
@@ -9650,10 +9650,10 @@ impl StreamdApp {
                 }
 
                 // Skip full player chrome, pause blur, HUD, and overlays until mpv is actually ready
-                // (also hide chrome while waiting ~20ms for exact close-frame capture!)
+                // (also hide chrome while waiting ~20ms for exact close-frame capture)
                 if !mpv_ready || self.pending_close_since.is_some() {
                     // Never trap the user on a black loading/failed screen: keep Back accessible
-                    // and surface download errors or live loading status once expanded!
+                    // and surface download errors or live loading status once expanded.
                     if exp >= 0.99 && !self.closing_morph && self.pending_close_since.is_none() {
                         let err_opt = self
                             .session
@@ -9720,7 +9720,7 @@ impl StreamdApp {
                     return;
                 }
 
-                // Start the 280ms video fade-in the exact frame mpv becomes ready (never wasted during decode!)
+                // Start the 280ms video fade-in the exact frame mpv becomes ready (never wasted during decode)
                 if mpv_ready && self.pending_video_fade {
                     self.pending_video_fade = false;
                     self.video_fade_in = Instant::now();
@@ -9738,7 +9738,7 @@ impl StreamdApp {
                     ctx.request_repaint();
                 }
 
-                // Compact Floating Always-on-Top Mini Player UI (cross-platform macOS/Windows/Linux!)
+                // Compact Floating Always-on-Top Mini Player UI (cross-platform macOS/Windows/Linux)
                 if self.mini_player {
                     let drag_r = Rect::from_min_max(
                         full_rect.min,
@@ -9936,7 +9936,7 @@ impl StreamdApp {
 
                 let p = ui.painter();
 
-                // 2. Silky Smooth Gradual GPU Frosted Blur Pause Overlay
+                // 2. Smooth Gradual GPU Frosted Blur Pause Overlay
                 let pe = smoothstep(self.pause_t);
                 if pe > 0.005 {
                     let scrim = Rect::from_min_size(
@@ -10049,7 +10049,7 @@ impl StreamdApp {
                         Color32::from_rgba_unmultiplied(0, 0, 0, (205.0 * ce) as u8),
                     );
 
-                    // Top bar (minimal: just Back + Title, no noisy network stats!)
+                    // Top bar (minimal: just Back + Title, no noisy network stats)
                     let top_bar = Rect::from_min_size(
                         Pos2::new(
                             full_rect.left() + 20.0,
@@ -10096,7 +10096,7 @@ impl StreamdApp {
                         Color32::from_rgba_unmultiplied(255, 255, 255, (52.0 * ce) as u8),
                     );
 
-                    // Show subtle downloaded portion on rail + network-speed-reactive buffering pulse!
+                    // Show subtle downloaded portion on rail + network-speed-reactive buffering pulse.
                     if self.status.percent > 0.0 && self.status.percent < 100.0 {
                         let dl_w =
                             rail_rect.width() * (self.status.percent / 100.0).clamp(0.0, 1.0);
@@ -10107,7 +10107,7 @@ impl StreamdApp {
                         );
                     }
                     if self.snap.buffering {
-                        // Pulse speed scales smoothly with live download throughput (0.35 Hz slow -> 2.4 Hz fast!)
+                        // Pulse speed scales smoothly with live download throughput (0.35 Hz slow -> 2.4 Hz fast)
                         let mbps = (self.status.speed_bps as f32) / (1024.0 * 1024.0);
                         let rate = (0.35 + mbps * 0.25).clamp(0.35, 2.4);
                         let t = (ctx.input(|i| i.time) as f32 * rate).fract();
@@ -10140,7 +10140,7 @@ impl StreamdApp {
                         CornerRadius::ZERO,
                         Color32::from_rgba_unmultiplied(255, 255, 255, (255.0 * ce) as u8),
                     );
-                    // Crisp chapter boundary ticks on the seekbar (YouTube & MKV/MP4 chapters!)
+                    // Crisp chapter boundary ticks on the seekbar (YouTube & MKV/MP4 chapters)
                     if self.snap.duration > 0.0 && !self.snap.chapters.is_empty() {
                         for ch in &self.snap.chapters {
                             if ch.time > 0.5 && ch.time < self.snap.duration - 0.5 {
@@ -10511,7 +10511,7 @@ impl StreamdApp {
                             }
                         });
 
-                        // True clipped horizontal sliding pager strictly INSIDE the Options panel!
+                        // True clipped horizontal sliding pager strictly inside the Options panel.
                         let body_clip = Rect::from_min_size(
                             Pos2::new(orect.left() + 14.0, orect.top() + tab_h + 6.0),
                             Vec2::new(ow - 28.0, oh - tab_h - foot_h - 10.0),
@@ -10590,7 +10590,7 @@ impl StreamdApp {
                                                     }
                                                 }
 
-                                                // On-Device AI Voice Dubbing (Audio tab only!)
+                                                // On-Device AI Voice Dubbing (Audio tab only)
                                                 ui.add_space(10.0);
                                                 ui.label(
                                                     egui::RichText::new("AI Voice Dub")
@@ -10710,7 +10710,7 @@ impl StreamdApp {
                                                     {
                                                         let dub_ok = self.vault_share_ok(vault_ui::Share::Dub);
 if let Some(s) = self.session.as_ref().filter(|_| dub_ok) {
-                                                            // Stop any previous background dub cleanly (completed chunks stay cached on disk!)
+                                                            // Stop any previous background dub cleanly (completed chunks stay cached on disk)
                                                             self.ai.stop_pipeline();
                                                             // Detect original language from active audio track metadata (updated by Whisper if available)
                                                             if let Some(orig_lang) = self
@@ -11056,7 +11056,7 @@ if let Some(s) = self.session.as_ref().filter(|_| dub_ok) {
                                                         }
                                                     }
 
-                                                    // On-Device AI Subtitles (Subtitles tab only!)
+                                                    // On-Device AI Subtitles (Subtitles tab only)
                                                     ui.add_space(10.0);
                                                     ui.label(
                                                         egui::RichText::new("AI Subtitles")
@@ -12234,7 +12234,7 @@ if let Some(s) = self.session.as_ref().filter(|_| dub_ok) {
                     });
                 }
 
-                // Smooth slow melt-out of the loading blur & Twin Trace directly over the live video!
+                // Smooth slow melt-out of the loading blur & Twin Trace directly over the live video.
                 if self.load_overlay_t > 0.005 {
                     let la = smoothstep(self.load_overlay_t);
                     paint_frosted(
@@ -12287,7 +12287,7 @@ if let Some(s) = self.session.as_ref().filter(|_| dub_ok) {
                 }
 
                 // 7. Smooth Full-Screen Frosted AI Dubbing Waiting / Section-Error Overlay
-                // (Blurs smoothly in & out over the paused video with exact Twin Trace animation!)
+                // (Blurs smoothly in & out over the paused video with exact Twin Trace animation)
                 if self.dub_overlay_t > 0.005 {
                     let da = smoothstep(self.dub_overlay_t);
                     paint_frosted(
@@ -12298,13 +12298,13 @@ if let Some(s) = self.session.as_ref().filter(|_| dub_ok) {
                         da,
                         false,
                     );
-                    // Swallow all pointer clicks across full_rect so NOTHING behind the blur is clickable!
+                    // Swallow all pointer clicks across full_rect so nothing behind the blur is clickable.
                     let _ = ui.interact(
                         full_rect,
                         egui::Id::new("dub_ov_shield"),
                         Sense::click_and_drag(),
                     );
-                    // Top-left Back arrow so user can return to Home & watch another movie while dubbing continues!
+                    // Top-left Back arrow so user can return to Home & watch another movie while dubbing continues.
                     let back_r = Rect::from_min_size(
                         Pos2::new(full_rect.left() + 20.0, full_rect.top() + 18.0),
                         Vec2::new(34.0, 34.0),
@@ -12645,7 +12645,7 @@ impl eframe::App for StreamdApp {
                 self.ai
                     .playhead_ms
                     .store((self.snap.position.max(0.0) * 1000.0) as u64, Relaxed);
-                // Reopened a video that has been dubbing in the background -> attach ready dub immediately!
+                // Reopened a video that has been dubbing in the background -> attach ready dub immediately.
                 if self.active_dub_end == 0.0 {
                     if let Some((path, cs, ce)) =
                         self.ai
@@ -12709,7 +12709,7 @@ impl eframe::App for StreamdApp {
             ctx.request_repaint_after(Duration::from_millis(60));
         }
         // Continuously sample live download speed even when minimized so the Area graph never freezes,
-        // never drops its left end, and always rises smoothly from the bottom-left corner (0%)!
+        // never drops its left end, and always rises smoothly from the bottom-left corner (0%).
         if self.ai.is_downloading() {
             let (now_s, dt) = ctx.input(|i| (i.time, i.stable_dt.min(0.05)));
             let (frac, speed_bps, _) = self.ai.tier_pack_progress(self.ai.selected_tier);
@@ -12720,7 +12720,7 @@ impl eframe::App for StreamdApp {
                 let last_prog = self.dl_speed_hist.last().map(|&(p, _)| p).unwrap_or(-1.0);
                 if self.dl_speed_hist.is_empty() || frac > last_prog + 0.0025 {
                     if self.dl_speed_hist.len() >= 220 {
-                        // Evenly decimate interior points — NEVER drop the left origin!
+                        // Evenly decimate interior points — never drop the left origin.
                         let mut slim = Vec::with_capacity(112);
                         for (idx, &pt) in self.dl_speed_hist.iter().enumerate() {
                             if idx == 0 || idx % 2 == 0 {
@@ -12784,13 +12784,13 @@ impl eframe::App for StreamdApp {
                         self.active_dub_end = chunk_end;
                         self.pending_dub = None;
                         self.dub_failed = None;
-                        // Trigger the smooth Hermite square-seal + rolling 100 finish before unblurring!
+                        // Trigger the smooth Hermite square-seal + rolling 100 finish before unblurring.
                         let now_s = ctx.input(|i| i.time);
                         self.dub_counter.trigger_finish(now_s);
                         self.dub_finishing = true;
                         self.dub_waiting_pause = false;
                     } else {
-                        // Buffer latest spliced track and swap seamlessly right before active_dub_end!
+                        // Buffer latest spliced track and swap right before active_dub_end.
                         self.pending_dub = Some((path, chunk_start, chunk_end));
                     }
                 }
@@ -12893,7 +12893,7 @@ impl eframe::App for StreamdApp {
                 && self.snap.position + 0.5 >= self.active_dub_end
             {
                 // Playhead caught up to the dubbing frontier — smoothly pause & blur with Twin Trace Counter
-                // instead of silently falling back into undubbed English!
+                // instead of silently falling back into undubbed English.
                 self.dub_waiting_pause = true;
                 self.dub_finishing = false;
                 self.dub_counter.reset(ctx.input(|i| i.time), 16.0);
@@ -12935,10 +12935,10 @@ impl eframe::App for StreamdApp {
             }
         }
 
-        // Receive decoded Cover-Flow card thumbnails (root items AND isolated folder children!)
+        // Receive decoded Cover-Flow card thumbnails (root items and isolated folder children)
         while let Ok((src_key, is_poster, ci)) = self.card_thumb_rx.try_recv() {
             // Persist poster & resume thumbnails to disk for remote links and video/audio resume
-            // frames so titles & thumbnails survive restarts until the item is removed!
+            // frames so titles & thumbnails survive restarts until the item is removed.
             let should_persist = self.library.iter().any(|item| {
                 item.source == src_key
                     && (!item.is_local

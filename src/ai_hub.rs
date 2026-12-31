@@ -788,7 +788,7 @@ impl StreamdApp {
             self.hub.sel = if self.hub.sel == Some(p) { None } else { Some(p) };
         }
         ui.add_space(14.0);
-        caption(ui, &format!("Models on disk: {}. {}.", ai::fmt_bytes_short(self.ai.models_bytes), crate::ai_settings::protection_label()));
+        caption(ui, &format!("Models on disk: {}. API keys you add are stored encrypted.", ai::fmt_bytes_short(self.ai.models_bytes)));
 
         if clear_bank {
             let _ = std::fs::remove_dir_all(ai::voice_bank_root());

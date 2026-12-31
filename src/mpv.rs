@@ -627,11 +627,11 @@ impl MpvPlayer {
     }
 
     pub fn stop(&self) {
-        // Must be async so libmpv never deadlocks against the active OpenGL render context on UI thread!
+        // Must be async so libmpv never deadlocks against the active OpenGL render context on UI thread.
         self.cmd_async(&["stop"]);
     }
 
-    /// Captures the exact currently-displayed decoded video frame as a crisp JPEG in ~10ms.
+    /// Captures the exact currently-displayed decoded video frame as a JPEG in ~10ms.
     pub fn screenshot_to_file(&self, path: &str) {
         self.cmd_sync(&["screenshot-to-file", path, "video"]);
     }

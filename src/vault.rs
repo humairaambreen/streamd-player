@@ -370,17 +370,6 @@ pub fn remove_passphrase(dir: &Path) -> Result<(), VaultError> {
     Ok(())
 }
 
-/// Where the long-term seeds are kept right now (for the Settings page).
-pub fn seed_location(dir: &Path) -> &'static str {
-    if locked_file(dir).exists() {
-        return "passphrase-protected file";
-    }
-    if fallback_file(dir, "kem").exists() {
-        return "owner-only file";
-    }
-    "not created yet"
-}
-
 fn kem_key(s: &Seeds) -> DecapsulationKey<MlKem768> {
     DecapsulationKey::<MlKem768>::from_seed(s.kem.into())
 }

@@ -258,19 +258,6 @@ fn write_settings(new: &AiSettings) {
     }
 }
 
-/// Where the sealing seeds live, for the Settings page.
-pub fn protection_label() -> &'static str {
-    // Looked up once: the Keychain call is too slow to repeat every frame.
-    static L: OnceLock<String> = OnceLock::new();
-    L.get_or_init(|| {
-        let _ = store(); // makes sure the seeds exist
-        format!(
-            "Sealed with ML-KEM-768 and ML-DSA-65, seeds in {}",
-            crate::vault::seed_location(&crate::ai::ai_base_dir())
-        )
-    })
-}
-
 fn store() -> &'static RwLock<AiSettings> {
     static S: OnceLock<RwLock<AiSettings>> = OnceLock::new();
     S.get_or_init(|| {

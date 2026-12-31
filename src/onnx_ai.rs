@@ -249,7 +249,7 @@ pub fn write_wav_i16(path: &Path, sample_rate: u32, channels: u16, samples: &[f3
 }
 
 // ---------- Stage 1: Real Neural Vocal Separation (UVR-MDX-NET-Voc_FT.onnx) ----------
-/// Persistent GPU/NPU-accelerated UVR-MDX-NET vocal separator (loaded ONCE per dubbing job!).
+/// Persistent GPU/NPU-accelerated UVR-MDX-NET vocal separator (loaded ONCE per dubbing job).
 pub struct UvrSeparator {
     session: Session,
 }
@@ -282,7 +282,7 @@ impl UvrSeparator {
 
     /// Runs `UVR-MDX-NET-Voc_FT.onnx` via pure-Rust STFT -> ONNX -> ISTFT on a 44.1 kHz stereo WAV,
     /// cleanly separating `vocals_out` (pure isolated dialogue) and `bg_out` (`mix - vocals`,
-    /// preserving original music, sound effects, and room tone with ZERO original voice!).
+    /// preserving original music, sound effects, and room tone with no original voice).
     pub fn separate(
         &mut self,
         mix_44k_stereo: &Path,
@@ -458,7 +458,7 @@ pub fn separate_vocals_uvr(
 }
 
 /// Scans an isolated 24 kHz mono vocal WAV and writes the cleanest, highest-energy 7-second clip
-/// to `out_ref_wav` so Chatterbox clones the speaker's true voice without silence or music!
+/// to `out_ref_wav` so Chatterbox clones the speaker's true voice without silence or music.
 pub fn extract_best_voice_ref(vocals_24k_mono: &Path, out_ref_wav: &Path) -> Result<()> {
     let (sr, ch, samples) = read_wav_f32(vocals_24k_mono)?;
     let mono: Vec<f32> = if ch == 1 {
@@ -702,7 +702,7 @@ impl ChatterboxCloner {
         };
 
         // Use Level1 for `speech_encoder.onnx` (runs once per video) to prevent ORT 1.23's
-        // Level3 GeluFusion -> `BiasGelu: GetElementType is not implemented` crash on ARM64!
+        // Level3 GeluFusion -> `BiasGelu: GetElementType is not implemented` crash on ARM64.
         let speech_encoder = build_session_opt(
             &onnx_dir.join("speech_encoder.onnx"),
             threads,
@@ -807,7 +807,7 @@ impl ChatterboxCloner {
         const TOP_P: f32 = 0.90;
         const MIN_P: f32 = 0.05;
 
-        // Deterministic fast xorshift64 RNG for clean, natural top-p sampling (no syllable loops!)
+        // Deterministic fast xorshift64 RNG for clean, natural top-p sampling (no syllable loops)
         let mut rng_state: u64 =
             0x9E37_79B9_7F4A_7C15 ^ (init_len as u64).wrapping_mul(0xBF58_476D);
         let mut next_f32 = || -> f32 {
@@ -824,7 +824,7 @@ impl ChatterboxCloner {
         }
 
         // Zero-copy KV cache: keep ONNX Runtime `DynValue` tensors directly across steps
-        // (eliminates 120 full heap Vec clones per generated token -> much faster & lower RAM!)
+        // (eliminates 120 full heap Vec clones per generated token -> much faster & lower RAM)
         let mut past_kv: Vec<DynValue> = Vec::with_capacity(NUM_LAYERS * 2);
         for _ in 0..(NUM_LAYERS * 2) {
             let empty = Array4::<f32>::zeros((1, NUM_KV_HEADS, 0, HEAD_DIM));
@@ -963,7 +963,7 @@ impl ChatterboxCloner {
             }
 
             // Sliding 6-gram phrase repetition killer (3 consecutive hits) catches genuine
-            // infinite loops without prematurely cutting off natural Hindi particles/phrases!
+            // infinite loops without prematurely cutting off natural Hindi particles/phrases.
             if generated.len() >= 18 {
                 let tail6 = &generated[generated.len() - 6..];
                 let earlier = &generated[1..generated.len() - 7];
@@ -980,7 +980,7 @@ impl ChatterboxCloner {
                 }
             }
 
-            // Move present KV-cache tensors directly out of `lm_out` with ZERO CPU copy!
+            // Move present KV-cache tensors directly out of `lm_out` with no CPU copy.
             let mut out_iter = lm_out.into_iter();
             let _ = out_iter.next(); // skip logits
             for (_, v) in out_iter {
@@ -1023,8 +1023,8 @@ impl ChatterboxCloner {
 
 // ---------- Lightning-Fast Zero-Shot Voice Cloner: OpenVoice v2 Tone Color Converter (Q8, 41 MB, MIT) ----------
 /// Pure-Rust OpenVoice v2 Tone Color Converter (`TigreGotico/voiceclonnx-openvoice-v2`, MIT).
-/// Runs in ONE single non-autoregressive forward pass (~0.2-0.4s on CPU, zero repetition loops!)
-/// to convert any fast base Hindi/multilingual TTS into the actor's exact cloned voice!
+/// Runs in one single non-autoregressive forward pass (~0.2-0.4s on CPU, zero repetition loops)
+/// to convert any fast base Hindi/multilingual TTS into the actor's exact cloned voice.
 pub struct OpenVoiceV2Cloner {
     ref_encoder: Session,
     converter: Session,
@@ -1109,7 +1109,7 @@ impl OpenVoiceV2Cloner {
         })
     }
 
-    /// Extracts a 256-dim speaker tone embedding `(1, 256, 1)` from a 22,050 Hz mono WAV (~20ms!).
+    /// Extracts a 256-dim speaker tone embedding `(1, 256, 1)` from a 22,050 Hz mono WAV (~20ms).
     pub fn extract_embedding(&mut self, wav_22k: &Path) -> Result<Array3<f32>> {
         let (_sr, ch, samples) = read_wav_f32(wav_22k)?;
         let mono: Vec<f32> = if ch == 1 {
@@ -1132,7 +1132,7 @@ impl OpenVoiceV2Cloner {
         Ok(Array3::from_shape_vec((1, 256, 1), d[..256].to_vec())?)
     }
 
-    /// Converts `src_wav_22k` (base Hindi/multilingual TTS) into the target actor's cloned voice!
+    /// Converts `src_wav_22k` (base Hindi/multilingual TTS) into the target actor's cloned voice.
     pub fn convert_voice(
         &mut self,
         src_wav_22k: &Path,
@@ -1337,10 +1337,10 @@ fn estimate_slice_voice_features(mono: &[f32], sr: u32) -> (f32, f32, f32) {
 
 /// Studio-grade pure-Rust acoustic VAD + inter-word valley splitter + speaker-jump splitter
 /// operating directly on UVR-isolated vocals (`vocals_44k.wav` or `asr_16k.wav`):
-/// - Adaptive noise floor captures quiet whispers AND ignores room hiss
+/// - Adaptive noise floor captures quiet whispers and ignores room hiss
 /// - 100 ms soft-consonant padding prevents clipping start/end words
 /// - Never slices mid-word on fast speakers: splits long runs at the lowest-energy acoustic valley
-/// - Detects sharp sustained pitch jumps (e.g. 2 people arguing back-to-back) and splits them cleanly!
+/// - Detects sharp sustained pitch jumps (e.g. 2 people arguing back-to-back) and splits them cleanly.
 /// Speech probability per 32 ms window from the Silero VAD model (16 kHz mono input).
 /// `None` when the model isn't installed or can't run, so callers fall back to the energy gate.
 /// Measures one stretch of speech.
@@ -1421,7 +1421,7 @@ pub fn detect_vocal_turns(wav_path: &Path) -> Result<Vec<VocalTurn>> {
     let p15 = sorted_rms[(n_frames * 15 / 100).min(n_frames - 1)];
     let p90 = sorted_rms[(n_frames * 90 / 100).min(n_frames - 1)];
     if p90 < 0.008 {
-        // Pure silence / instrumental-only chunk (zero vocals!)
+        // Pure silence / instrumental-only chunk (zero vocals)
         return Ok(Vec::new());
     }
     let start_thresh = (p15 * 2.4).max(0.011).min(p90 * 0.35);
@@ -1510,7 +1510,7 @@ pub fn detect_vocal_turns(wav_path: &Path) -> Result<Vec<VocalTurn>> {
         }
     }
 
-    // Helper: find lowest-energy acoustic valley inside [lo_s, hi_s] (avoids mid-word cuts!)
+    // Helper: find lowest-energy acoustic valley inside [lo_s, hi_s] (avoids mid-word cuts)
     let find_valley = |lo_s: f64, hi_s: f64| -> f64 {
         let f_lo = ((lo_s * 50.0).round() as usize).min(n_frames.saturating_sub(1));
         let f_hi = ((hi_s * 50.0).round() as usize).min(n_frames.saturating_sub(1));
@@ -1532,7 +1532,7 @@ pub fn detect_vocal_turns(wav_path: &Path) -> Result<Vec<VocalTurn>> {
         best_f as f64 * 0.02
     };
 
-    // Split long fast-talking runs (> 7.0 s) strictly at lowest-energy inter-word valleys!
+    // Split long fast-talking runs (> 7.0 s) strictly at lowest-energy inter-word valleys.
     let mut split_iv: Vec<(f64, f64)> = Vec::new();
     for (mut s, e) in intervals {
         while e - s > 7.2 {
@@ -1545,7 +1545,7 @@ pub fn detect_vocal_turns(wav_path: &Path) -> Result<Vec<VocalTurn>> {
         }
     }
 
-    // Check for back-to-back speaker pitch transitions (two people arguing with zero pause!)
+    // Check for back-to-back speaker pitch transitions (two people arguing with zero pause)
     let mut final_iv: Vec<(f64, f64)> = Vec::new();
     for (s, e) in split_iv {
         let dur = e - s;

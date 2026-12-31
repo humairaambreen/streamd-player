@@ -1485,7 +1485,7 @@ impl Engine {
             };
             let mut done_chunks = chunks_vec.iter().filter(|&&state| state == 2).count();
 
-            // If user provided a partial/cancelled download file (.part / .crdownload), seed complete chunks!
+            // If user provided a partial/cancelled download file (.part / .crdownload), seed complete chunks.
             if range_ok {
                 if let Some(seed_path) = &req.seed_file {
                     if let Ok(mut src) = std::fs::File::open(seed_path) {
