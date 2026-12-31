@@ -242,7 +242,9 @@ impl MpvApi {
                     loaded = Some(lib);
                     break;
                 }
-                Err(e) => last_err = e.to_string(),
+                // A copy that is there but won't load says more than one that isn't there.
+                Err(e) if last_err.is_empty() || std::path::Path::new(path).is_file() => last_err = e.to_string(),
+                Err(_) => {}
             }
         }
         let lib = loaded.ok_or_else(|| {

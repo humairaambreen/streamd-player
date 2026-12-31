@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: brew install mpv ffmpeg dylibbundler
+      - run: brew install mpv ffmpeg
       - run: cargo build --release
       - run: ./packaging/macos/package.sh
       - uses: actions/upload-artifact@v4

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 app=dist/streamd.app
 version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 rm -rf dist && mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources/bin" dist/icon.iconset
-cp target/release/streamd "$app/Contents/MacOS/"
+cp "${CARGO_TARGET_DIR:-target}/release/streamd" "$app/Contents/MacOS/"
 cp LICENSE "$app/Contents/Resources/"
 sed "s/@VERSION@/$version/" packaging/macos/Info.plist > "$app/Contents/Info.plist"
 
@@ -21,14 +21,39 @@ cp -L "$(brew --prefix mpv)/lib/libmpv.2.dylib" "$app/Contents/Frameworks/"
 gh release download --repo yt-dlp/yt-dlp --pattern yt-dlp_macos --output "$bin/yt-dlp" --clobber
 gh release download --repo quickjs-ng/quickjs --pattern qjs-darwin-arm64 --output "$bin/qjs" --clobber
 chmod +wx "$bin"/* "$app"/Contents/Frameworks/*
-dylibbundler -of -b -x "$app/Contents/Frameworks/libmpv.2.dylib" -d "$app/Contents/Frameworks" -p "@loader_path/"
-dylibbundler -of -b -x "$bin/ffmpeg" -x "$bin/ffprobe" -d "$app/Contents/Frameworks" -p "@loader_path/../../Frameworks/"
-# The second pass writes the tools' path into the shared libraries; they sit next to each other.
-for lib in "$app"/Contents/Frameworks/*.dylib; do
-    otool -L "$lib" | awk '/@loader_path\/\.\.\/\.\.\/Frameworks\// { print $1 }' | while read -r dep; do
-        install_name_tool -change "$dep" "@loader_path/$(basename "$dep")" "$lib" 2>/dev/null
+
+# Brings along every library that isn't part of macOS and points everything at the copies.
+frameworks="$app/Contents/Frameworks"
+adopt() {
+    local file="$1" dep name from
+    while read -r dep; do
+        name="$(basename "$dep")"
+        if [ ! -f "$frameworks/$name" ]; then
+            case "$dep" in
+                @*) from="$(find -L "$(brew --prefix)/lib" "$(brew --prefix)"/opt/*/lib -maxdepth 1 -name "$name" 2>/dev/null | head -1)" ;;
+                *) from="$dep" ;;
+            esac
+            [ -f "$from" ] || { echo "can't find $dep, needed by $file"; exit 1; }
+            cp -L "$from" "$frameworks/$name"
+            chmod +w "$frameworks/$name"
+            adopt "$frameworks/$name"
+        fi
+        install_name_tool -change "$dep" "@rpath/$name" "$file" 2>/dev/null
+    done < <(otool -L "$file" | tail -n +2 | awk '{ print $1 }' | grep -vE '^(/usr/lib|/System)/' | grep -v "/$(basename "$file")$" || true)
+}
+rpath() { # replaces every search path the file came with
+    otool -l "$1" | awk '/LC_RPATH/ { on = 1 } on && /path / { print $2; on = 0 }' | sort -u | while read -r old; do
+        install_name_tool -delete_rpath "$old" "$1" 2>/dev/null || true
     done
+    install_name_tool -add_rpath "$2" "$1" 2>/dev/null
+}
+for f in "$frameworks/libmpv.2.dylib" "$bin/ffmpeg" "$bin/ffprobe"; do adopt "$f"; done
+for f in "$frameworks"/*.dylib; do
+    install_name_tool -id "@rpath/$(basename "$f")" "$f" 2>/dev/null
+    rpath "$f" "@loader_path"
 done
+rpath "$bin/ffmpeg" "@loader_path/../../Frameworks"
+rpath "$bin/ffprobe" "@loader_path/../../Frameworks"
 
 for f in "$app"/Contents/Frameworks/*.dylib "$bin"/*; do codesign --force --sign - "$f"; done
 codesign --force --sign - "$app"

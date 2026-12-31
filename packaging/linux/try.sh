@@ -6,6 +6,9 @@ export HOME="${RUNNER_TEMP:-/tmp}/home"
 mkdir -p "$HOME"
 ./streamd-linux-x64/install.sh
 app="$HOME/.local/bin/streamd"
+for f in streamd bin/ffmpeg lib/libmpv.so.2; do
+    ldd "streamd-linux-x64/$f" | grep "not found" | sed "s|^|$f needs|" || true
+done
 "$app" --check
 Xvfb :9 -screen 0 1280x760x24 &
 sleep 2
