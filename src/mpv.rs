@@ -397,6 +397,22 @@ unsafe extern "C" fn gl_get_proc_addr(ctx: *mut c_void, name: *const c_char) -> 
     f(cstr) as *mut c_void
 }
 
+/// Whether OpenGL runs on the processor instead of a graphics card. Needs a current GL context.
+fn draws_in_software(get_proc_address: &dyn Fn(&CStr) -> *const c_void) -> bool {
+    const GL_RENDERER: u32 = 0x1F01;
+    let f = get_proc_address(c"glGetString");
+    if f.is_null() {
+        return false;
+    }
+    let get_string: extern "system" fn(u32) -> *const c_char = unsafe { std::mem::transmute(f) };
+    let name = get_string(GL_RENDERER);
+    if name.is_null() {
+        return false;
+    }
+    let name = unsafe { CStr::from_ptr(name) }.to_string_lossy().to_lowercase();
+    ["llvmpipe", "softpipe"].iter().any(|s| name.contains(s))
+}
+
 /// Detects live manifests. mpv exposes no live flag, but for a live HLS/DASH feed
 /// `duration` is just the seekable window and keeps growing while a VOD manifest's
 /// stays constant, so growth across samples latches `live` until the next load.
@@ -451,10 +467,11 @@ impl MpvPlayer {
 
         set_opt("vo", "libmpv");
         set_opt("hwdec", "auto-safe");
-        // mpv's own PipeWire output hangs, picture included, when PipeWire's library is installed
-        // without its settings. PipeWire desktops answer to PulseAudio too, so use that.
-        #[cfg(target_os = "linux")]
-        set_opt("ao", "pulse,alsa,jack,null");
+        // Without a graphics driver, Linux draws with Mesa's llvmpipe, where mpv's full pipeline often
+        // comes out black. The simple one always works there, and is quicker.
+        if draws_in_software(get_proc_address) {
+            set_opt("gpu-dumb-mode", "yes");
+        }
         set_opt("ytdl", "yes");
         set_opt("ytdl-format", "bestvideo[height<=2160]+bestaudio/best");
         set_opt(
