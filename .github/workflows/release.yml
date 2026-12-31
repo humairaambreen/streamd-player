@@ -1,0 +1,163 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - run: ./packaging/windows/package.ps1
+        shell: pwsh
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          choco install innosetup -y --no-progress | Out-Null
+          & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" "/DVersion=$version" packaging/windows/installer.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: streamd-windows-x64*
+          compression-level: 0
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: brew install mpv ffmpeg dylibbundler
+      - run: cargo build --release
+      - run: ./packaging/macos/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: streamd-macos-arm64.zip
+          compression-level: 0
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libmpv2 ffmpeg patchelf libssl-dev libxkbcommon-dev pkg-config
+      - run: cargo build --release
+      - run: ./packaging/linux/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: streamd-linux-x64.tar.gz
+          compression-level: 0
+
+  try-windows:
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: windows }
+      - name: Install, check, open and look
+        shell: pwsh
+        run: ./packaging/windows/try.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: look-windows, path: look-*.png }
+
+  try-macos:
+    needs: macos
+    runs-on: macos-15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: macos }
+      - run: |
+          ditto -x -k streamd-macos-arm64.zip .
+          codesign --verify --deep --strict streamd.app
+          env -i HOME="$HOME" PATH=/usr/bin:/bin streamd.app/Contents/MacOS/streamd --check
+
+  try-linux:
+    needs: linux
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu:24.04
+            setup: apt-get update && apt-get install -y xvfb imagemagick libgl1 libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libfontconfig1 libasound2t64 libpulse0 libpipewire-0.3-0 libjack0
+          - image: debian:13
+            setup: apt-get update && apt-get install -y xvfb imagemagick libgl1 libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libfontconfig1 libasound2t64 libpulse0 libpipewire-0.3-0 libjack0
+          - image: fedora:latest
+            setup: dnf install -y xorg-x11-server-Xvfb ImageMagick mesa-dri-drivers mesa-libGL mesa-libEGL libxkbcommon-x11 libXcursor libXi libXrandr fontconfig alsa-lib pulseaudio-libs pipewire-libs pipewire-jack-audio-connection-kit-libs tar gzip
+          - image: archlinux:latest
+            setup: pacman -Syu --noconfirm xorg-server-xvfb imagemagick mesa libxkbcommon-x11 libxcursor libxi libxrandr fontconfig alsa-lib libpulse libpipewire pipewire-jack
+    container: ${{ matrix.image }}
+    steps:
+      - run: ${{ matrix.setup }}
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: linux }
+      - run: ./packaging/linux/try.sh
+      - run: echo "name=look-$(echo ${{ matrix.image }} | tr ':/' '--')" >> "$GITHUB_OUTPUT"
+        id: n
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ steps.n.outputs.name }}", path: look-*.png }
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [try-windows, try-macos, try-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: files }
+      - run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$version\"" Cargo.toml || { echo "Cargo.toml doesn't say $version"; exit 1; }
+          awk "/^## $version/{on=1;next} /^## /{on=0} on" CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" --title "streamd $version" --notes-file notes.md \
+            files/windows/* files/macos/* files/linux/*
+
+  try-update:
+    needs: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows, run: "app/streamd.exe" }
+          - { os: macos-15, name: macos, run: "app/streamd.app/Contents/MacOS/streamd" }
+          - { os: ubuntu-24.04, name: linux, run: "app/streamd-linux-x64/streamd" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: "${{ matrix.name }}" }
+      - name: An older streamd updates itself to this release
+        shell: bash
+        run: |
+          mkdir app
+          case "$RUNNER_OS" in
+            Windows) /c/Windows/System32/tar.exe -xf streamd-windows-x64.zip -C app ;;
+            macOS) ditto -x -k streamd-macos-arm64.zip app ;;
+            Linux) tar -xzf streamd-linux-x64.tar.gz -C app
+                   sudo apt-get update && sudo apt-get install -y libpulse0 libasound2t64 libpipewire-0.3-0 libjack0 libegl1 libgbm1 libxkbcommon0 libxss1 libwayland-client0 libwayland-cursor0 libwayland-egl1 libxpresent1 ;;
+          esac
+          STREAMD_UPDATE_FAKE_CURRENT=0.0.1 "${{ matrix.run }}" --update | tee out.txt
+          grep -q "Updated to ${GITHUB_REF_NAME#v}" out.txt
+          "${{ matrix.run }}" --check

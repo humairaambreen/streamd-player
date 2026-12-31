@@ -1,0 +1,41 @@
+; Installs for the current user only, so no administrator prompt and updates can replace files.
+#ifndef Version
+  #define Version "0.0.0"
+#endif
+
+[Setup]
+AppId={{6E1B7C52-3B7A-4E0C-9C2B-5D0F7B1F3A11}
+AppName=streamd
+AppVersion={#Version}
+AppPublisher=Humaira Ambreen
+AppPublisherURL=https://github.com/humairaambreen/streamd-player
+DefaultDirName={localappdata}\Programs\streamd
+DisableProgramGroupPage=yes
+DisableDirPage=auto
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+SetupIconFile=..\..\assets\icon.ico
+UninstallDisplayIcon={app}\streamd.exe
+WizardStyle=modern
+Compression=lzma2
+SolidCompression=yes
+CloseApplications=yes
+OutputDir=..\..
+OutputBaseFilename=streamd-windows-x64-setup
+
+[Files]
+Source: "..\..\dist\streamd-windows-x64\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+
+[Icons]
+Name: "{autoprograms}\streamd"; Filename: "{app}\streamd.exe"
+Name: "{autodesktop}\streamd"; Filename: "{app}\streamd.exe"; Tasks: desktop
+
+[Tasks]
+Name: desktop; Description: "Put streamd on the desktop"; Flags: unchecked
+
+[Run]
+Filename: "{app}\streamd.exe"; Description: "Open streamd"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}"
