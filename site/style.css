@@ -775,14 +775,14 @@ article li > p {
   }
 }
 /* An arrow on links that leave the site. Downloads start right here, so they have none.
-   It is as tall as a capital letter and stands on the same line: 0.727em and 0.242em are Inter's own measures.
-   The word joiner keeps it with the last word. */
+   It is the one from the app's settings (draw_external_arrow), as tall as a capital letter and
+   on the same line: 0.727em and 0.242em are Inter's own measures. The word joiner keeps it with the last word. */
 a[href^="http"]:not([href*="/releases/"])::after {
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.25'%3E%3Cpath d='M.45 9.55L9.2.8M1.6.63h7.77V8.4'/%3E%3C/svg%3E");
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -5.75 14.75 10.5' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M-8 4h7L6-5M1-4.5L6-5 5.5 0'/%3E%3C/svg%3E");
   content: "\2060";
-  padding-left: 0.98em;
+  padding-left: 1.32em;
   line-height: 1.21;
   background: currentColor;
-  -webkit-mask: var(--arrow) right 0.242em / 0.727em 0.727em no-repeat;
-  mask: var(--arrow) right 0.242em / 0.727em 0.727em no-repeat;
+  -webkit-mask: var(--arrow) right 0.242em / 1.021em 0.727em no-repeat;
+  mask: var(--arrow) right 0.242em / 1.021em 0.727em no-repeat;
 }
