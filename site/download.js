@@ -11,6 +11,7 @@ const os =
           ? "linux"
           : "";
 const found = os && document.querySelector(`[data-os="${os}"] a`);
+found?.closest("[data-os]").classList.add("yours");
 if (found)
   for (const button of document.querySelectorAll("[data-download]")) {
     button.href = found.href;

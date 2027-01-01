@@ -109,20 +109,20 @@ p {
 .top nav a[aria-current] {
   color: var(--text);
 }
-.menu summary {
+.site-menu summary {
   display: flex;
   align-items: center;
   height: 64px;
   cursor: pointer;
   list-style: none;
 }
-.menu summary::-webkit-details-marker {
+.site-menu summary::-webkit-details-marker {
   display: none;
 }
-.menu[open] summary {
+.site-menu[open] summary {
   color: var(--muted);
 }
-.top .panel {
+.top .site-panel {
   position: absolute;
   top: 64px;
   left: 0;
@@ -135,13 +135,13 @@ p {
   background: var(--bg);
   border-block: 1px solid var(--line);
 }
-.panel .wrap {
+.site-panel .wrap {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 32px;
   padding-block: 32px 40px;
 }
-.panel h2 {
+.site-panel h2 {
   margin-bottom: 8px;
   color: var(--muted);
   font-size: 14px;
@@ -149,17 +149,17 @@ p {
   line-height: 20px;
   letter-spacing: 0;
 }
-.top .panel a {
+.top .site-panel a {
   display: block;
   padding: 8px 0;
   color: var(--text);
   line-height: 24px;
 }
-.top .panel a:hover {
+.top .site-panel a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.top .panel a[aria-current] {
+.top .site-panel a[aria-current] {
   color: var(--muted);
 }
 .status {
@@ -465,9 +465,11 @@ h2 {
 }
 
 .get {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 64px;
+  border-top: 1px solid var(--line);
+  padding-top: 64px;
+}
+.first .get {
+  padding-top: 24px;
 }
 .get h2 {
   max-width: none;
@@ -484,28 +486,33 @@ h2 {
 }
 .systems p {
   margin: 4px 0 20px;
-  color: #55554f;
+  color: var(--soft);
   font-size: 15px;
   line-height: 24px;
   min-height: 48px;
 }
+/* The one for this computer is bright, the others stay quiet */
 .systems .button {
   width: 100%;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--raised);
+  color: var(--text);
 }
 .systems .button:hover {
   background: #2a2a2c;
 }
+.systems .yours .button {
+  background: var(--paper);
+  color: var(--ink);
+}
+.systems .yours .button:hover {
+  background: #fff;
+}
 .get small {
   display: block;
   margin-top: 32px;
-  color: #55554f;
+  color: var(--soft);
   font-size: 14px;
   line-height: 22px;
-}
-.get :focus-visible {
-  outline-color: var(--ink);
 }
 
 
@@ -623,47 +630,47 @@ article li > p {
   border-top: 1px solid var(--line);
 }
 
-.foot {
+.site-foot {
   margin-top: 96px;
   border-top: 1px solid var(--line);
   font-size: 15px;
   line-height: 24px;
 }
-.foot .wrap {
+.site-foot .wrap {
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 64px;
   padding-block: 64px 40px;
 }
-.foot a {
+.site-foot a {
   text-decoration: none;
 }
-.foot a:not(.button, .name):hover {
+.site-foot a:not(.button, .name):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.about {
+.site-about {
   display: grid;
   gap: 20px;
   align-content: start;
   justify-items: start;
 }
-.about .name {
+.site-about .name {
   display: flex;
   align-items: center;
   gap: 12px;
   font-size: 24px;
 }
-.about p {
+.site-about p {
   color: var(--soft);
 }
-.foot nav {
+.site-foot nav {
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: space-between;
   gap: 32px 24px;
 }
-.foot h2 {
+.site-foot h2 {
   margin-bottom: 8px;
   color: var(--muted);
   font-size: 14px;
@@ -671,18 +678,18 @@ article li > p {
   line-height: 20px;
   letter-spacing: 0;
 }
-.foot nav a {
+.site-foot nav a {
   display: block;
   padding: 6px 0;
   color: var(--soft);
 }
-.foot nav a:hover {
+.site-foot nav a:hover {
   color: var(--text);
 }
-.foot nav a[aria-current] {
+.site-foot nav a[aria-current] {
   color: var(--muted);
 }
-.foot .small {
+.site-foot .site-small {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
@@ -692,19 +699,19 @@ article li > p {
   color: var(--muted);
   font-size: 14px;
 }
-.foot .small a {
+.site-foot .site-small a {
   color: var(--soft);
 }
 @media (max-width: 860px) {
-  .foot {
+  .site-foot {
     margin-top: 48px;
   }
-  .foot .wrap {
+  .site-foot .wrap {
     grid-template-columns: 1fr;
     gap: 40px;
     padding-block: 48px 32px;
   }
-  .foot nav {
+  .site-foot nav {
     grid-template-columns: 1fr 1fr;
     justify-content: stretch;
   }
@@ -720,7 +727,7 @@ article li > p {
   .top nav .extra {
     display: none;
   }
-  .panel .wrap {
+  .site-panel .wrap {
     grid-template-columns: 1fr 1fr;
     gap: 32px 24px;
   }
@@ -747,7 +754,7 @@ article li > p {
     min-height: 0;
   }
   .get {
-    padding: 40px 24px;
+    padding-top: 40px;
   }
   .docs {
     grid-template-columns: 1fr;
@@ -767,12 +774,15 @@ article li > p {
     transition: none !important;
   }
 }
-/* An arrow on links that leave the site. Downloads start right here, so they have none. The word joiner keeps it on the last word's line. */
+/* An arrow on links that leave the site. Downloads start right here, so they have none.
+   It is as tall as a capital letter and stands on the same line: 0.727em and 0.242em are Inter's own measures.
+   The word joiner keeps it with the last word. */
 a[href^="http"]:not([href*="/releases/"])::after {
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M1.5 8.5l7-7M3 1.5h5.5V7'/%3E%3C/svg%3E");
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.25'%3E%3Cpath d='M.45 9.55L9.2.8M1.6.63h7.77V8.4'/%3E%3C/svg%3E");
   content: "\2060";
-  padding-left: 0.95em;
+  padding-left: 0.98em;
+  line-height: 1.21;
   background: currentColor;
-  -webkit-mask: var(--arrow) right 45% / 0.6em 0.6em no-repeat;
-  mask: var(--arrow) right 45% / 0.6em 0.6em no-repeat;
+  -webkit-mask: var(--arrow) right 0.242em / 0.727em 0.727em no-repeat;
+  mask: var(--arrow) right 0.242em / 0.727em 0.727em no-repeat;
 }

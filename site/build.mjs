@@ -225,20 +225,19 @@ ${js.length ? '<script>if (!matchMedia("(prefers-reduced-motion: reduce)").match
 <header class="top"><div class="wrap">
   <a class="name" href="/"><img src="/favicon.png" width="28" height="28" alt="">streamd</a>
   <nav aria-label="Main">${nav("/how-dubbing-works", "How dubbing works", "extra")}${nav("/compare", "Compare", "extra")}${nav("/docs/install", "Docs", "extra")}${nav("/download", "Download")}</nav>
-  <details class="menu"><summary>Menu</summary><nav class="panel" aria-label="All pages"><div class="wrap">${groups(path)}</div></nav></details>
+  <details class="site-menu"><summary>Menu</summary><nav class="site-panel" aria-label="All pages"><div class="wrap">${groups(path)}</div></nav></details>
 </div></header>
 <div id="content">${body}</div>
-<footer class="foot"><div class="wrap">
-  <div class="about">
+<footer class="site-foot"><div class="wrap">
+  <div class="site-about">
     <a class="name" href="/"><img src="/favicon.png" width="40" height="40" alt="">streamd</a>
     <p>A free video player that dubs films in the actors' own voices, on your own computer.</p>
     <a class="button quiet" data-download href="/download">Download streamd</a>
   </div>
   <nav aria-label="Footer">${groups(path)}</nav>
-  <div class="small">
+  <div class="site-small">
     <span>Made by <a href="https://github.com/humairaambreen">Humaira Ambreen</a></span>
     <span>Version ${version}, <a href="${REPO}/blob/main/LICENSE">GPL-3.0</a></span>
-    <span>Films (CC) <a href="https://studio.blender.org/films/">Blender Foundation</a></span>
   </div>
 </div></footer>
 ${js.map((j) => `<script src="/${j}.js" defer></script>\n`).join("")}<script src="/nav.js" defer></script>

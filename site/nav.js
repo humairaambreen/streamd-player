@@ -1,7 +1,7 @@
 // The bar at the top goes away while you read down the page. Scroll up a little or point at the top and it is back.
 (() => {
   const bar = document.querySelector(".top"),
-    menu = bar.querySelector(".menu");
+    menu = bar.querySelector(".site-menu");
   let last = scrollY,
     up = 0,
     pointed = false;
@@ -31,6 +31,6 @@
     menu.firstElementChild.focus();
   });
   document.addEventListener("click", (e) => {
-    if (!menu.contains(e.target) || e.target.closest(".panel a")) menu.open = false;
+    if (!menu.contains(e.target) || e.target.closest(".site-panel a")) menu.open = false;
   });
 })();
