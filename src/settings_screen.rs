@@ -329,6 +329,13 @@ impl StreamdApp {
 
     pub(crate) fn settings_screen(&mut self, ctx: &egui::Context) {
         self.updater.check_once();
+        // The home screen fades settings in and out. When a film or photo opens over them, as when a
+        // party's host presses play, they have to close by themselves.
+        if self.settings_t > 0.0 && (self.player_open || self.photo_viewer.is_some()) {
+            self.settings_open = false;
+            self.settings_t = (self.settings_t - ctx.input(|i| i.stable_dt).min(0.05) * 5.0).max(0.0);
+            ctx.request_repaint();
+        }
         if self.settings_t <= 0.02 {
             self.cast_scanned = false;
             self.hub.loaded = false;

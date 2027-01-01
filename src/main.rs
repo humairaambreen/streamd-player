@@ -8999,6 +8999,10 @@ impl StreamdApp {
             {
                 self.snap.media_title.clone_from(&self.title);
             }
+            // A film streamed from a party's host arrives under a made-up address, so use the host's name for it.
+            if let Some(name) = self.party_film_name() {
+                self.snap.media_title = name;
+            }
             if !self.snap.media_title.is_empty() && self.title != self.snap.media_title {
                 self.title = self.snap.media_title.clone();
                 if let Some(item) = self

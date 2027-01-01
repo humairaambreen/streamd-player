@@ -495,6 +495,13 @@ impl StreamdApp {
         }
     }
 
+    /// What the host calls the film this guest is following.
+    pub(crate) fn party_film_name(&self) -> Option<String> {
+        let party = self.pu.party.as_ref()?;
+        let film = self.pu.followed.as_ref()?;
+        (!party.is_host() && !film.title.is_empty()).then(|| film.title.clone())
+    }
+
     pub(crate) fn party_tick(&mut self, ctx: &egui::Context) {
         self.poll_joining(ctx);
         if self.pu.party.is_none() {
