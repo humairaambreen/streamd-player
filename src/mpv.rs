@@ -72,6 +72,9 @@ pub struct TrackInfo {
     pub codec: Option<String>,
     #[serde(default)]
     pub selected: bool,
+    /// Set for a track that was added from its own file, such as a dub.
+    #[serde(default, rename = "external-filename")]
+    pub file: Option<String>,
 }
 
 impl TrackInfo {
@@ -115,6 +118,8 @@ pub struct PlayerSnapshot {
     pub width: i64,
     pub height: i64,
     pub sub_delay: f64,
+    /// The subtitle on screen right now, without its styling.
+    pub sub_text: String,
     pub sub_speed: f64,
     pub sub_scale: f64,
     pub sub_pos: i64,
@@ -1048,6 +1053,7 @@ impl MpvPlayer {
             width: self.get_int64("video-params/w"),
             height: self.get_int64("video-params/h"),
             sub_delay: self.get_double("sub-delay"),
+            sub_text: if active_sid > 0 && self.get_flag("sub-visibility") { self.get_string("sub-text").unwrap_or_default().trim().to_string() } else { String::new() },
             sub_speed: {
                 let ss = self.get_double("sub-speed");
                 if ss > 0.0 {

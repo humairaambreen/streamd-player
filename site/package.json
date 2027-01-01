@@ -7,6 +7,10 @@
     "deploy": "npm run build && cd ../dist && npx --yes wrangler pages deploy site --project-name streamd --branch main --commit-dirty=true --force && cd ../site && node announce.mjs"
   },
   "dependencies": {
+    "@noble/ciphers": "2.5.0",
+    "@noble/hashes": "2.5.1",
+    "@noble/post-quantum": "0.8.2",
+    "esbuild": "0.28.2",
     "marked": "15.0.12"
   }
 }

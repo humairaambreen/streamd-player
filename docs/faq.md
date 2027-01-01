@@ -50,4 +50,4 @@ No. Services with copy protection don't work.
 
 ## Do my friends need an account to watch together?
 
-No. You send them an ID, and they type it in. They do need streamd. [Watch together](together.md)
+No. You send them a link, and they watch in their browser or open it in streamd. [Watch together](together.md)

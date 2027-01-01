@@ -49,6 +49,8 @@ pub(crate) struct PartyUi {
     pub tex: HashMap<u32, (usize, TextureHandle)>,
     pub own_tex: Option<(usize, TextureHandle)>,
     pub nearby_tex: HashMap<String, (usize, TextureHandle)>,
+    /// The invite link that was last drawn as a code, and its squares.
+    pub code: Option<(String, usize, Vec<bool>)>,
 }
 
 impl PartyUi {
@@ -82,6 +84,7 @@ impl PartyUi {
             tex: HashMap::new(),
             own_tex: None,
             nearby_tex: HashMap::new(),
+            code: None,
         }
     }
 }
@@ -298,6 +301,7 @@ impl StreamdApp {
             }
         };
         if let Some(id) = &id {
+            self.invite(ui, id);
             share(ui, "Party ID", id, "ID", self);
         }
         if let Some(pw) = &password {
@@ -314,6 +318,60 @@ impl StreamdApp {
             self.leave_party();
         }
         ctx.request_repaint_after(Duration::from_millis(300));
+    }
+
+    /// The link and its code: a phone's camera opens it, and so does any browser.
+    fn invite(&mut self, ui: &mut egui::Ui, id: &str) {
+        let link = party::invite_link(id);
+        if self.pu.code.as_ref().is_none_or(|(l, ..)| *l != link) {
+            let Ok(code) = qrcode::QrCode::new(&link) else { return };
+            self.pu.code = Some((link.clone(), code.width(), code.to_colors().into_iter().map(|c| c == qrcode::Color::Dark).collect()));
+        }
+        let Some((_, n, dark)) = &self.pu.code else { return };
+        // Whole pixels per square, or a camera sees hairlines between them.
+        let px = ui.ctx().pixels_per_point();
+        let cell = (160.0 * px / (n + 8) as f32).floor().max(1.0) / px;
+        let side = cell * (n + 8) as f32;
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), side), Sense::hover());
+        let corner = Pos2::new((rect.left() * px).round() / px, (rect.top() * px).round() / px);
+        let p = ui.painter();
+        p.rect_filled(Rect::from_min_size(corner, Vec2::splat(side)), CornerRadius::ZERO, Color32::from_rgb(232, 232, 226));
+        for (i, _) in dark.iter().enumerate().filter(|(_, d)| **d) {
+            let at = corner + Vec2::new((i % n + 4) as f32, (i / n + 4) as f32) * cell;
+            p.rect_filled(Rect::from_min_size(at, Vec2::splat(cell)), CornerRadius::ZERO, Color32::from_rgb(14, 14, 15));
+        }
+        let words = Rect::from_min_max(Pos2::new(corner.x + side + 24.0, rect.top()), rect.max);
+        let mut copy = false;
+        place(ui, words, Layout::top_down(Align::Min), |ui| {
+            ui.add_space(4.0);
+            ui.label(egui::RichText::new("Scan it or send the link").size(15.0).color(Color32::WHITE));
+            ui.add_space(6.0);
+            ui.label(egui::RichText::new("Friends can watch in a browser, on a phone too, or open it in streamd.").size(12.5).color(Color32::from_gray(150)));
+            ui.add_space(10.0);
+            copy = text_btn(ui, "Copy link", Color32::WHITE);
+        });
+        ui.add_space(14.0);
+        if copy {
+            ui.ctx().copy_text(link);
+            self.flash("Link copied");
+        }
+    }
+
+    /// Someone opened an invite link. The window comes up filled in; joining stays their choice,
+    /// since it shows the host their name.
+    pub(crate) fn open_invite(&mut self, link: &str) {
+        let id = party::id_in(link);
+        if id.is_empty() {
+            return;
+        }
+        if self.pu.party.is_some() {
+            self.home_toast = Some(("Leave your party first, then open the link again".into(), Instant::now()));
+            return;
+        }
+        self.pu.error.clear();
+        self.pu.password.clear();
+        self.pu.link = id;
+        self.pu.dialog = Dialog::Join;
     }
 
     /// The Start and Join windows. They open in the middle of whatever is on screen.
@@ -386,6 +444,7 @@ impl StreamdApp {
                             hairline(ui, rect);
                             ui.add_space(8.0);
                         };
+                        self.invite(ui, &id);
                         line(ui, "Party ID", &id);
                         if let Some(pw) = &pw {
                             line(ui, "Password", pw);
@@ -399,12 +458,12 @@ impl StreamdApp {
                         }
                         ctx.request_repaint_after(Duration::from_millis(500));
                         let nearby = self.pu.finder.as_ref().map(|f| f.list()).unwrap_or_default();
-                        let typed = party::normalize_id(&self.pu.link);
+                        let typed = party::id_in(&self.pu.link);
                         if nearby.len() == 1 && self.pu.link.is_empty() {
                             self.pu.link = nearby[0].id.clone();
                         }
                         ui.label(egui::RichText::new("Party ID").size(12.0).color(Color32::from_gray(130)));
-                        bar_input(ui, &mut self.pu.link, "like K7ZN-RQQ4", ui.available_width(), true, !busy);
+                        bar_input(ui, &mut self.pu.link, "like K7ZN-RQQ4, or a link", ui.available_width(), true, !busy);
                         if !nearby.is_empty() {
                             ui.add_space(14.0);
                             ui.label(egui::RichText::new("On this Wi-Fi").size(12.0).color(Color32::from_gray(130)));
@@ -460,7 +519,7 @@ impl StreamdApp {
                 self.pu.announce = true;
                 self.start_party(if self.pu.lock { pw } else { String::new() });
             }
-            _ if party::normalize_id(&self.pu.link).is_empty() => self.pu.error = "Please type the party ID your friend gave you.".into(),
+            _ if party::id_in(&self.pu.link).is_empty() => self.pu.error = "Please type the party ID your friend gave you.".into(),
             _ => self.join_party(self.pu.link.clone(), pw),
         }
     }
@@ -532,8 +591,16 @@ impl StreamdApp {
             } else {
                 (None, None)
             };
+            // The same film for friends in a browser, with the sound the host is hearing.
+            let web = media.as_ref().and(self.session.as_ref()).and_then(|m| {
+                let video = if m.media_url.starts_with("sdvault://") { crate::cast_send::vault_loopback(&m.media_url)? } else { m.media_url.clone() };
+                let on = self.snap.audio_tracks.iter().find(|t| t.selected);
+                let audio = on.filter(|t| t.title.as_deref() == Some("AI Dub")).and_then(|t| t.file.clone());
+                let track = on.and_then(|t| self.snap.audio_tracks.iter().filter(|x| x.file.is_none()).position(|x| x.id == t.id)).unwrap_or(0);
+                Some(crate::live::Source { video, track, audio, height: self.snap.height.max(0) as u32 })
+            });
             if let Some(p) = &self.pu.party {
-                p.publish(media, path, self.snap.position, self.snap.paused);
+                p.publish(media, path, web, if self.player_open { &self.snap.sub_text } else { "" }, self.snap.position, self.snap.paused);
             }
         }
         // Refresh our copy of the room a few times a second.
@@ -684,10 +751,10 @@ impl StreamdApp {
             place(ui, foot, Layout::left_to_right(Align::Center), |ui| {
                 leave = text_btn(ui, if is_host { "Stop party" } else { "Leave party" }, Color32::from_rgb(255, 125, 115));
             });
-            if let Some(id) = &party_id {
+            if party_id.is_some() {
                 place(ui, foot, Layout::right_to_left(Align::Center), |ui| {
-                    if text_btn(ui, &format!("ID  {id}"), Color32::from_gray(170)) {
-                        ui.ctx().copy_text(id.clone());
+                    if text_btn(ui, "Invite", Color32::from_gray(170)) {
+                        self.pu.dialog = Dialog::Created;
                     }
                 });
             }

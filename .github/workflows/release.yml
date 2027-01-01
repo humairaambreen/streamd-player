@@ -93,7 +93,6 @@ jobs:
           env -i HOME="$HOME" PATH=/usr/bin:/bin streamd.app/Contents/MacOS/streamd --check
       - name: Install from the disk image
         run: |
-          codesign --verify streamd-macos-arm64.dmg
           hdiutil attach streamd-macos-arm64.dmg
           test "$(readlink /Volumes/streamd/Applications)" = /Applications
           test -f /Volumes/streamd/.DS_Store

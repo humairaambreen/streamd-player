@@ -8,6 +8,7 @@ streamd has no account, no ads and no tracking. It doesn't report anything about
 - GitHub, to see whether there's a new version of streamd and of yt-dlp
 - Hugging Face and GitHub, when you download the dubbing models
 - Public address and mailbox servers, when you start or join a party over the internet
+- streamd.pages.dev, when a friend opens your invite link in a browser. The party ID comes after the `#`, which browsers don't send, and the film goes straight from your computer to theirs, encrypted
 
 ## Locked folders
 

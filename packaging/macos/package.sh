@@ -63,4 +63,4 @@ python3 -m venv dist/venv
 dist/venv/bin/pip install --quiet dmgbuild==1.6.5
 rm -f streamd-macos-arm64.dmg
 dist/venv/bin/dmgbuild -s packaging/macos/dmg.py streamd streamd-macos-arm64.dmg
-codesign --force --sign - streamd-macos-arm64.dmg
+# The image itself stays unsigned. With an ad hoc signature on it, macOS refuses to open a downloaded one at all.

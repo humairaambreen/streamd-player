@@ -28,6 +28,30 @@ pub fn register() {
     }
 }
 
+/// Makes `streamd://` invite links open this copy of streamd. It is our own kind of link, so this
+/// takes nothing from another program, and it runs at every start: an update replaces the program
+/// without running the installer, and a zip never had one.
+#[cfg(windows)]
+pub fn register_invites() -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let open = format!("\"{}\" \"%1\"", exe.to_string_lossy());
+    let key = "HKCU\\Software\\Classes\\streamd";
+    let command = format!("{key}\\shell\\open\\command");
+    for args in [&[key, "/ve", "/d", "URL:streamd invite"][..], &[key, "/v", "URL Protocol", "/d", ""], &[&command, "/ve", "/d", &open]] {
+        let done = crate::proc::command("reg").arg("add").args(args).arg("/f").output().map_err(|e| e.to_string())?;
+        if !done.status.success() {
+            return Err("the registry refused the change".into());
+        }
+    }
+    Ok(())
+}
+
+/// macOS reads it from the app bundle. On Linux the package and install.sh bring it along.
+#[cfg(not(windows))]
+pub fn register_invites() -> Result<(), String> {
+    Ok(())
+}
+
 #[cfg(windows)]
 fn register_impl() -> Result<(), String> {
     use std::os::windows::process::CommandExt;
@@ -58,6 +82,7 @@ fn register_impl() -> Result<(), String> {
     reg(&[&format!("{c}\\streamd.torrent\\shell\\open\\command"), "/ve", "/d", &cmd])?;
     reg(&[&format!("{c}\\.torrent\\OpenWithProgids"), "/v", "streamd.torrent", "/t", "REG_NONE", "/d", ""])?;
     reg(&[&format!("{c}\\.torrent"), "/ve", "/d", "streamd.torrent"])?;
+    register_invites()?;
     // magnet: links.
     reg(&[&format!("{c}\\magnet"), "/ve", "/d", "URL:Magnet link"])?;
     reg(&[&format!("{c}\\magnet"), "/v", "URL Protocol", "/d", ""])?;
@@ -72,7 +97,7 @@ fn register_impl() -> Result<(), String> {
     if crate::update::package().is_some() {
         // The package brought the desktop entry, icon and file type along. Only the choice is left to make.
         let done = crate::proc::command("xdg-mime")
-            .args(["default", "streamd.desktop", "application/x-streamd", "application/x-bittorrent", "x-scheme-handler/magnet"])
+            .args(["default", "streamd.desktop", "application/x-streamd", "application/x-bittorrent", "x-scheme-handler/magnet", "x-scheme-handler/streamd"])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status();
@@ -103,7 +128,7 @@ fn register_impl() -> Result<(), String> {
     std::fs::create_dir_all(&apps).map_err(|e| e.to_string())?;
     let desktop = format!(
         "[Desktop Entry]\nType=Application\nName=streamd\nComment=Video player\nExec={q} %U\nIcon=streamd\nTerminal=false\nCategories=AudioVideo;Player;Video;\n\
-         MimeType=application/x-streamd;application/x-bittorrent;x-scheme-handler/magnet;video/mp4;video/x-matroska;video/webm;\n"
+         MimeType=application/x-streamd;application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/streamd;video/mp4;video/x-matroska;video/webm;\n"
     );
     std::fs::write(apps.join("streamd.desktop"), desktop).map_err(|e| e.to_string())?;
 
@@ -124,7 +149,7 @@ fn register_impl() -> Result<(), String> {
     };
     run("update-mime-database", &[&data.join("mime").to_string_lossy()]);
     run("update-desktop-database", &[&apps.to_string_lossy()]);
-    run("xdg-mime", &["default", "streamd.desktop", "application/x-streamd", "application/x-bittorrent", "x-scheme-handler/magnet"]);
+    run("xdg-mime", &["default", "streamd.desktop", "application/x-streamd", "application/x-bittorrent", "x-scheme-handler/magnet", "x-scheme-handler/streamd"]);
     Ok(())
 }
 

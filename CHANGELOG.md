@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Watch together from a link. Friends scan a QR code or open the link, and watch in their browser on a phone or computer, without the app. They get the film in step with you, your subtitles, your dub and the chat
+- The same link opens the party in streamd for friends who have it
+- The macOS disk image opens without being blocked first
+
 ## 1.0.0
 
 The first public release.

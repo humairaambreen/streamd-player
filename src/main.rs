@@ -10,6 +10,7 @@ mod blur;
 mod cast;
 mod cast_send;
 mod grid;
+mod live;
 mod settings_screen;
 mod update;
 
@@ -3311,6 +3312,7 @@ impl StreamdApp {
             self.open_arg(arg, ctx);
         }
         std::thread::spawn(torrent::sweep_stale);
+        std::thread::spawn(assoc::register_invites);
     }
 
     /// A file, folder, `magnet:` or web link handed over by the system or the command line.
@@ -3327,6 +3329,8 @@ impl StreamdApp {
             }
         } else if arg.starts_with("magnet:") {
             self.torrent_add_magnet(arg);
+        } else if arg.starts_with("streamd://") {
+            self.open_invite(&arg);
         } else if arg.starts_with("http://") || arg.starts_with("https://") {
             self.url = arg;
             self.start_open_url();

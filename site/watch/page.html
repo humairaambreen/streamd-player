@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Watch together, streamd</title>
+<meta name="description" content="Someone invited you to watch a film together. Watch in this browser, or open it in streamd.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="You're invited to watch together">
+<meta property="og:description" content="Watch in your browser, no account needed, or open it in streamd.">
+<meta property="og:image" content="{{site}}/og/home.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0f">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-256.png">
+<link rel="preload" href="/inter-thin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/watch.css">
+</head>
+<body>
+<header class="wrap"><a class="name" href="/"><img src="/favicon.png" width="28" height="28" alt="">streamd</a></header>
+<main class="wrap door first">
+  <form id="invite" hidden>
+    <h1>Watch together</h1>
+    <p class="lead">You're invited to party <span id="id"></span>. Watch right here, no account needed.</p>
+    <label>Your name<input id="name" maxlength="24" autocomplete="nickname" placeholder="What friends call you"></label>
+    <label id="password-line" hidden>Password<input id="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ask the host for it"></label>
+    <div class="actions"><button class="button" id="here">Watch here</button><a class="button quiet" id="open" href="/download">Open in streamd</a></div>
+    <p class="credit"><a id="get" href="/download">Don't have the app? Get streamd</a></p>
+  </form>
+  <form id="ask-id" hidden>
+    <h1>Watch together</h1>
+    <p class="lead">Type the party ID your friend gave you.</p>
+    <label>Party ID<input id="typed-id" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="like K7ZN-RQQ4" required></label>
+    <div class="actions"><button class="button">Continue</button></div>
+  </form>
+  <p id="trouble" role="status"></p>
+  <img class="ribbon" src="/orbit.small.webp" width="1400" height="1400" alt="">
+  <noscript><p>This page needs JavaScript to connect you to the party.</p></noscript>
+</main>
+<section id="room" hidden aria-label="The party">
+  <div id="stage">
+    <video id="film" playsinline></video>
+    <p id="empty"></p>
+    <p id="note" role="status"></p>
+    <button id="tap" class="button" hidden>Tap to play</button>
+    <div id="bar"><span id="paused" hidden>Paused</span><button id="subs" hidden>Subtitles off</button><button id="sound">Mute</button><button id="full">Full screen</button></div>
+  </div>
+  <aside>
+    <div class="about-film"><h1 id="title"></h1><p id="with"></p></div>
+    <ul id="people"></ul>
+    <ul id="lines" aria-live="polite"></ul>
+    <form id="say"><input id="words" maxlength="400" autocomplete="off" aria-label="Message" placeholder="Say something"><button>Send</button></form>
+    <button id="leave">Leave the party</button>
+  </aside>
+</section>
+<script src="/watch.js" defer></script>
+</body>
+</html>

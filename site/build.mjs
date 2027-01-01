@@ -1,6 +1,7 @@
 // Makes the website in dist/site: the pages in site/pages, and one page for each file in docs/.
 // Run with: cd site && npm install && npm run build
 import { execFileSync } from "node:child_process";
+import { buildSync } from "esbuild";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { marked } from "marked";
 
@@ -279,7 +280,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     mkdirSync(`${root}site/films`, { recursive: true });
     writeFileSync(file, Buffer.from(await r.arrayBuffer()));
   }
-  cpSync(`${root}site`, out, { recursive: true, filter: (f) => !/(\.mjs|\.json|node_modules|site\/pages.*)$/.test(f) });
+  cpSync(`${root}site`, out, { recursive: true, filter: (f) => !/(\.mjs|\.json|node_modules|site\/pages.*|site\/watch.*)$/.test(f) });
   cpSync(`${root}docs/images`, `${out}images`, { recursive: true });
 
   const extra = {
@@ -427,6 +428,10 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     "sitemap.xml",
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${all.map((p) => `<url><loc>${SITE}/${p}</loc><lastmod>${changed(p.startsWith("docs/") ? `${p}.md` : `site/pages/${pages[p].file}.html`)}</lastmod>${pictures(p)}</url>`).join("\n")}\n</urlset>\n`,
   );
+  // The page an invite link opens. It isn't listed anywhere: without a party there is nothing on it.
+  write("watch.html", read("site/watch/page.html").replaceAll("{{site}}", SITE));
+  write("watch.css", read("site/watch/watch.css"));
+  buildSync({ entryPoints: [`${root}/site/watch/main.js`], outfile: `${out}watch.js`, bundle: true, minify: true, format: "iife", target: ["es2022", "safari17"], legalComments: "inline" });
   write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   write("_redirects", "/docs /docs/install 302\n/faq /docs/faq 301\n/windows /download 302\n/mac /download 302\n/linux /download 302\n");
   write(

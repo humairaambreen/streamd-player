@@ -53,6 +53,11 @@
       <key>CFBundleURLSchemes</key>
       <array><string>magnet</string></array>
     </dict>
+    <dict>
+      <key>CFBundleURLName</key><string>streamd invite</string>
+      <key>CFBundleURLSchemes</key>
+      <array><string>streamd</string></array>
+    </dict>
   </array>
   <key>UTExportedTypeDeclarations</key>
   <array>

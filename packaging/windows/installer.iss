@@ -27,6 +27,12 @@ OutputBaseFilename=streamd-windows-x64-setup
 [Files]
 Source: "..\..\dist\streamd-windows-x64\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
+[Registry]
+; Invite links (streamd://join/...) open the app.
+Root: HKCU; Subkey: "Software\Classes\streamd"; ValueType: string; ValueData: "URL:streamd invite"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\streamd"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\streamd\shell\open\command"; ValueType: string; ValueData: """{app}\streamd.exe"" ""%1"""
+
 [Icons]
 Name: "{autoprograms}\streamd"; Filename: "{app}\streamd.exe"
 Name: "{autodesktop}\streamd"; Filename: "{app}\streamd.exe"; Tasks: desktop

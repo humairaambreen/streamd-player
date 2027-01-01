@@ -15,13 +15,14 @@ use axum::{
 };
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
+use crate::live::{Live, Piece, Source, FULL, LOW};
 use crate::party_crypto::{self, HostKem, Keys, BLOCK};
 use std::{
     collections::{HashMap, VecDeque},
     net::{IpAddr, Ipv4Addr, SocketAddr},
     path::{Path, PathBuf},
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         Arc, Mutex,
     },
     time::{Duration, Instant},
@@ -128,6 +129,9 @@ pub struct PlayState {
     pub age_ms: u64,
     /// Goes up every time the host changes play/pause/seek/media.
     pub rev: u64,
+    /// The subtitle on the host's screen right now, for friends in a browser.
+    #[serde(default)]
+    pub sub: String,
 }
 
 #[derive(Clone, Serialize, Deserialize, Default)]
@@ -158,6 +162,8 @@ struct Inner {
     state: PlayState,
     state_at: Instant,
     shared_path: Option<PathBuf>,
+    /// What browsers get, converted on this computer (see live.rs).
+    web: Option<crate::live::Source>,
     /// Changes whenever a different file is shared, so a block is never sealed twice with one key.
     epoch: u32,
     ips: HashMap<u32, std::net::IpAddr>,
@@ -177,6 +183,13 @@ pub struct Room {
     stretched: [u8; 32],
     inner: Mutex<Inner>,
     notify: tokio::sync::Notify,
+    /// The host's position in milliseconds, for the converter to stay ahead of.
+    pos: Arc<AtomicU64>,
+    live: Mutex<Option<Arc<Live>>>,
+    /// The film browsers were last given, and its number.
+    film: Mutex<(String, u32)>,
+    /// Somebody's connection couldn't keep up with this film, so it goes out smaller.
+    low: AtomicBool,
 }
 
 impl Inner {
@@ -510,12 +523,92 @@ async fn h_media(State(s): State<Shared>, headers: HeaderMap, Query(q): Query<Me
         .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
+impl Room {
+    /// The running converter, started again when the host has moved somewhere it doesn't cover.
+    fn live(&self) -> Option<(Arc<Live>, f64)> {
+        let source = self.inner.lock().unwrap().web.clone()?;
+        let pos = self.pos.load(Ordering::Relaxed) as f64 / 1000.0;
+        let mut slot = self.live.lock().unwrap();
+        let too_big = self.low.load(Ordering::Relaxed) && slot.as_ref().is_some_and(|l| l.tall > LOW && l.source.video == source.video);
+        if too_big || !slot.as_ref().is_some_and(|l| l.covers(&source, pos)) {
+            // The old one goes first, so two never run at once.
+            *slot = None;
+            let gen = u32::from_be_bytes(party_crypto::random()) | 1;
+            let film = {
+                let mut f = self.film.lock().unwrap();
+                if f.0 != source.video {
+                    *f = (source.video.clone(), f.1 + 1);
+                    self.low.store(false, Ordering::Relaxed);
+                }
+                f.1
+            };
+            let tall = if self.low.load(Ordering::Relaxed) { LOW } else { FULL };
+            *slot = Some(Live::start(gen, film, source, tall, pos, self.pos.clone()));
+        }
+        slot.clone().map(|l| (l, pos))
+    }
+
+    /// Stops the converter once nobody is watching in a browser, or the film is gone.
+    fn rest(&self, web: &Option<Source>) {
+        let mut slot = self.live.lock().unwrap();
+        if slot.as_ref().is_some_and(|l| l.idle() || web.is_none()) {
+            *slot = None;
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct LiveQuery {
+    /// The stream the browser is on (0 for none yet) and the piece it wants.
+    g: u32,
+    i: u64,
+    /// 1 when the pieces arrive slower than they play.
+    #[serde(default)]
+    low: u8,
+}
+
+/// One piece of the film for a browser, sealed like everything else: a length, a little JSON
+/// that says what it is, then the piece itself.
+async fn h_live(State(s): State<Shared>, headers: HeaderMap, Query(q): Query<LiveQuery>) -> Response {
+    let Some(sid) = sid_of(&headers) else {
+        return StatusCode::BAD_REQUEST.into_response();
+    };
+    let Some(key) = s.room.inner.lock().unwrap().sessions.get(&sid).map(|x| x.keys.to_guest) else {
+        return StatusCode::GONE.into_response();
+    };
+    if q.low == 1 {
+        s.room.low.store(true, Ordering::Relaxed);
+    }
+    let until = Instant::now() + Duration::from_secs(10);
+    let (about, data) = loop {
+        let Some((live, pos)) = s.room.live() else {
+            break (serde_json::json!({ "is": "nothing" }), None);
+        };
+        match live.piece(q.g, q.i, pos) {
+            Piece::Init(data, next) => break (serde_json::json!({ "is": "init", "g": live.gen, "film": live.film, "i": next, "start": live.start }), Some(data)),
+            Piece::Film(t, data) => break (serde_json::json!({ "is": "film", "g": live.gen, "i": q.i, "t": t }), Some(data)),
+            Piece::End => break (serde_json::json!({ "is": "end", "g": live.gen }), None),
+            Piece::Failed => break (serde_json::json!({ "is": "failed" }), None),
+            Piece::NotYet if Instant::now() > until => break (serde_json::json!({ "is": "wait" }), None),
+            Piece::NotYet => tokio::time::sleep(Duration::from_millis(100)).await,
+        }
+    };
+    let about = about.to_string();
+    let mut plain = (about.len() as u32).to_be_bytes().to_vec();
+    plain.extend_from_slice(about.as_bytes());
+    if let Some(d) = data {
+        plain.extend_from_slice(&d);
+    }
+    party_crypto::seal(&key, &plain).into_response()
+}
+
 fn router(room: Arc<Room>) -> Router {
     Router::new()
         .route("/hello", get(h_hello))
         .route("/session", post(h_session))
         .route("/rpc", post(h_rpc))
         .route("/media", get(h_media))
+        .route("/live", get(h_live))
         .with_state(Shared { room })
 }
 
@@ -623,6 +716,7 @@ impl Party {
                 state: PlayState::default(),
                 state_at: Instant::now(),
                 shared_path: None,
+                web: None,
                 epoch: 0,
                 ips: HashMap::new(),
                 banned: HashMap::new(),
@@ -631,6 +725,10 @@ impl Party {
                 ended: false,
             }),
             notify: tokio::sync::Notify::new(),
+            pos: Arc::default(),
+            live: Mutex::new(None),
+            film: Mutex::default(),
+            low: AtomicBool::new(false),
         });
         let me = room.add_member(&profile.display_name(), &profile.avatar, true).map_err(|e| anyhow::anyhow!(e))?;
         let app = router(room.clone());
@@ -681,7 +779,7 @@ impl Party {
     /// Joins with the ID a friend gave you. The same Wi-Fi and the internet are tried at the
     /// same moment; whichever connects first wins and the other is dropped.
     pub fn join_id(id: &str, password: &str, profile: &Profile) -> Result<Party, String> {
-        let want = normalize_id(id);
+        let want = id_in(id);
         if want.is_empty() {
             return Err("Please type the party ID".into());
         }
@@ -866,8 +964,10 @@ impl Party {
 
     /// Host only: what is playing and where. Bumps `rev` when something other than the passing
     /// of time changed, so guests know to jump.
-    pub fn publish(&self, media: Option<Media>, shared_path: Option<PathBuf>, position: f64, paused: bool) {
+    pub fn publish(&self, media: Option<Media>, shared_path: Option<PathBuf>, web: Option<Source>, sub: &str, position: f64, paused: bool) {
         let Role::Host { room, .. } = &self.role else { return };
+        room.pos.store((position.max(0.0) * 1000.0) as u64, Ordering::Relaxed);
+        room.rest(&web);
         let mut g = room.inner.lock().unwrap();
         let elapsed = g.state_at.elapsed().as_secs_f64();
         let expected = if g.state.paused { g.state.position } else { g.state.position + elapsed };
@@ -876,12 +976,19 @@ impl Party {
             g.epoch = u32::from_be_bytes(party_crypto::random());
         }
         g.shared_path = shared_path;
+        g.web = web;
+        let line = g.state.sub != sub;
+        if line {
+            g.state.sub = sub.chars().take(600).collect();
+        }
         if changed {
             g.state.media = media;
             g.state.paused = paused;
             g.state.position = position;
             g.state.rev += 1;
             g.state_at = Instant::now();
+        }
+        if changed || line {
             room.bump(&mut g);
         }
     }
@@ -896,6 +1003,7 @@ impl Drop for Party {
                     g.ended = true;
                     room.bump(&mut g);
                 }
+                *room.live.lock().unwrap() = None;
                 if let Some(tx) = self.stop_tx.take() {
                     let _ = tx.send(true);
                 }
@@ -1090,6 +1198,24 @@ pub fn normalize_id(s: &str) -> String {
     s.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect()
 }
 
+/// The link to hand out. Whoever opens it can watch in the browser or open the app. The ID comes
+/// after the `#`, which browsers keep to themselves, so the website never learns it.
+pub fn invite_link(id: &str) -> String {
+    let page = std::env::var("STREAMD_WATCH_PAGE").unwrap_or_else(|_| "https://streamd.pages.dev/watch".into());
+    format!("{page}#{}", normalize_id(id))
+}
+
+/// The ID in whatever a friend sent: an invite link, a `streamd://join/` link, or the ID itself.
+pub fn id_in(s: &str) -> String {
+    let s = s.trim();
+    let id = match s.strip_prefix("streamd://join/") {
+        Some(rest) => rest,
+        None if s.contains("://") => s.rsplit_once('#').map_or("", |(_, id)| id),
+        None => s,
+    };
+    normalize_id(id)
+}
+
 /// Looks on this Wi-Fi for the party with this ID, for a few seconds.
 fn find_room(want: &str, window: Duration) -> Option<String> {
     let daemon = mdns_sd::ServiceDaemon::new().ok()?;
@@ -1219,7 +1345,7 @@ mod tests {
 
     #[test]
     fn guests_follow_the_host_without_being_fought() {
-        let mut s = PlayState { media: None, position: 100.0, paused: false, age_ms: 2000, rev: 5 };
+        let mut s = PlayState { media: None, position: 100.0, paused: false, age_ms: 2000, rev: 5, sub: String::new() };
         // new host change, in sync enough: nothing
         assert_eq!(follow(&s, 102.3, false, 4), Follow::Nothing);
         // host jumped
@@ -1282,7 +1408,7 @@ mod tests {
         assert!(wait(&|| host.snapshot().members.len() == 2));
         guest.say("hello there");
         host.say("hi back");
-        host.publish(Some(Media { title: "Film".into(), url: "https://example.org/a.mp4".into(), hosted: false }), None, 30.0, false);
+        host.publish(Some(Media { title: "Film".into(), url: "https://example.org/a.mp4".into(), hosted: false }), None, None, "Hello <i>there</i>", 30.0, false);
         assert!(wait(&|| {
             let s = guest.snapshot();
             s.chat.len() == 2 && s.state.media.is_some()
@@ -1346,7 +1472,7 @@ mod tests {
         let data: Vec<u8> = (0..(3 * BLOCK + 1234)).map(|i| (i * 31 % 251) as u8).collect();
         std::fs::write(&file, &data).unwrap();
         let (host, guest) = pair("movie-night-1");
-        host.publish(Some(Media { title: "film".into(), url: String::new(), hosted: true }), Some(file.clone()), 0.0, false);
+        host.publish(Some(Media { title: "film".into(), url: String::new(), hosted: true }), Some(file.clone()), None, "", 0.0, false);
         let url = guest.hosted_url().unwrap();
         let rt = tokio::runtime::Runtime::new().unwrap();
         rt.block_on(async {
@@ -1369,5 +1495,80 @@ mod tests {
             let tail = c.get(&url).header("Range", format!("bytes={}-", data.len() - 10)).send().await.unwrap().bytes().await.unwrap();
             assert_eq!(tail.as_ref(), &data[data.len() - 10..]);
         });
+    }
+
+    #[test]
+    fn an_id_is_found_in_every_kind_of_link() {
+        for s in ["K7ZN-RQQ4", " k7zn rqq4 ", "streamd://join/K7ZNRQQ4", "streamd://join/K7ZN-RQQ4/", &invite_link("K7ZN-RQQ4")] {
+            assert_eq!(id_in(s), "K7ZNRQQ4", "{s}");
+        }
+        assert_eq!(id_in("https://example.org/"), "");
+    }
+
+    #[test]
+    fn a_browser_gets_the_film_sealed_and_in_pieces() {
+        let (host, guest) = pair("");
+        let Role::Guest(g) = &guest.role else { panic!() };
+        let film = crate::live::tests::film("party.mkv", 12, true);
+        host.publish(Some(Media { title: "film".into(), url: String::new(), hosted: true }), Some(film.clone()), Some(Source { video: film.to_string_lossy().into(), track: 0, audio: None, height: 180 }), "", 0.0, false);
+        let rt = runtime().unwrap();
+        let ask = |gen: u64, i: u64| -> (serde_json::Value, Vec<u8>) {
+            let raw = rt.block_on(async { g.client.get(format!("{}/live?g={gen}&i={i}", g.base)).header("x-sid", &g.sid).send().await.unwrap().bytes().await.unwrap() });
+            assert!(!raw.windows(4).any(|w| w == b"moof" || w == b"moov"), "the film went out in the clear");
+            let plain = party_crypto::open(&g.keys.to_guest, &raw).unwrap();
+            let n = u32::from_be_bytes(plain[..4].try_into().unwrap()) as usize;
+            (serde_json::from_slice(&plain[4..4 + n]).unwrap(), plain[4 + n..].to_vec())
+        };
+        let (about, init) = ask(0, 0);
+        assert_eq!(about["is"], "init");
+        assert_eq!(&init[4..8], b"ftyp");
+        let (gen, i) = (about["g"].as_u64().unwrap(), about["i"].as_u64().unwrap());
+        let (about, piece) = ask(gen, i);
+        assert_eq!((about["is"].as_str(), &piece[4..8]), (Some("film"), &b"moof"[..]));
+        // A slow connection gets a new, smaller stream, and only once.
+        let Role::Host { room, .. } = &host.role else { panic!() };
+        room.low.store(true, Ordering::Relaxed);
+        let low = ask(gen, i + 1).0;
+        assert!(low["is"] == "init" && low["g"] != gen, "{low}");
+        assert_eq!(ask(low["g"].as_u64().unwrap(), low["i"].as_u64().unwrap()).0["g"], low["g"]);
+        // Nothing playing any more: nothing to hand out.
+        host.publish(None, None, None, "", 0.0, true);
+        assert_eq!(ask(gen, i + 1).0["is"], "nothing");
+        let _ = std::fs::remove_file(film);
+    }
+
+    /// Hosts a real party for a browser to join, for trying the watch page by hand:
+    /// `FILM=a.mkv SECS=120 cargo test --release host_for_a_browser -- --ignored --nocapture`.
+    /// Pauses for five seconds at 20 and jumps to 90 at 40, so following can be seen.
+    #[test]
+    #[ignore]
+    fn host_for_a_browser() {
+        let film = std::env::var("FILM").unwrap();
+        let secs: f64 = std::env::var("SECS").ok().and_then(|s| s.parse().ok()).unwrap_or(120.0);
+        let party = Party::host(&Profile { name: "Maya".into(), avatar: String::new() }, &std::env::var("PASSWORD").unwrap_or_default()).unwrap();
+        println!("PARTY {}", party.id().unwrap());
+        let (began, mut pos, mut before) = (Instant::now(), 0.0, Instant::now());
+        let (mut jumped, mut said) = (false, 0);
+        while began.elapsed().as_secs_f64() < secs {
+            let t = began.elapsed().as_secs_f64();
+            let paused = (20.0..25.0).contains(&t);
+            if !paused {
+                pos += before.elapsed().as_secs_f64();
+            }
+            before = Instant::now();
+            if t > 40.0 && !jumped {
+                (jumped, pos) = (true, 90.0);
+            }
+            let media = Media { title: "Test film".into(), url: String::new(), hosted: true };
+            party.publish(Some(media), Some(PathBuf::from(&film)), Some(Source { video: film.clone(), track: 0, audio: None, height: 1080 }), &format!("Line {}, said\nover two rows", pos as u64 / 4), pos, paused);
+            let snap = party.snapshot();
+            if t as u64 > said {
+                said = t as u64;
+                println!("AT {pos:.2} {paused} members={} chat={:?}", snap.members.len(), snap.chat.last().map(|l| &l.text));
+                use std::io::Write;
+                let _ = std::io::stdout().flush();
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
     }
 }
