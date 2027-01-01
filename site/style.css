@@ -767,3 +767,12 @@ article li > p {
     transition: none !important;
   }
 }
+/* An arrow on links that leave the site. Downloads start right here, so they have none. The word joiner keeps it on the last word's line. */
+a[href^="http"]:not([href*="/releases/"])::after {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M1.5 8.5l7-7M3 1.5h5.5V7'/%3E%3C/svg%3E");
+  content: "\2060";
+  padding-left: 0.95em;
+  background: currentColor;
+  -webkit-mask: var(--arrow) right 45% / 0.6em 0.6em no-repeat;
+  mask: var(--arrow) right 45% / 0.6em 0.6em no-repeat;
+}
