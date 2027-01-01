@@ -78,6 +78,14 @@ export const docs = {
   building: ["Building it yourself", "Build streamd from source with Rust and libmpv, and find your way around the code.", "Build streamd from source with Rust and libmpv"],
 };
 
+const doc = (slug) => [`/docs/${slug}`, docs[slug][0]];
+// Every page, for the menu at the top
+const menu = [
+  ["streamd", [["/", "Home"], ["/how-dubbing-works", "How dubbing works"], ["/dub-a-movie", "Dub a movie"], ["/compare", "Next to VLC, mpv and PotPlayer"], ["/download", "Download"]]],
+  ["Using it", ["install", "playing", "dubbing", "together", "casting", "catalogs", "privacy"].map(doc)],
+  ["Help", [...["faq", "troubleshooting", "updates", "building"].map(doc), [`${REPO}/issues`, "Report a problem"]]],
+  ["Community", [[`${REPO}/discussions/categories/ideas`, "Ask for a feature"], [`${REPO}/discussions/categories/show-and-tell`, "Show what you dubbed"], [`${REPO}/discussions`, "Discussions"], [REPO, "GitHub"], [`${REPO}/blob/main/CHANGELOG.md`, "Changes"]]],
+];
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const plain = (html) =>
   html
@@ -209,7 +217,13 @@ ${js.length ? '<script>if (!matchMedia("(prefers-reduced-motion: reduce)").match
 <a class="skip" href="#content">Skip to the text</a>
 <header class="top"><div class="wrap">
   <a class="name" href="/"><img src="/favicon.png" width="28" height="28" alt="">streamd</a>
-  <nav aria-label="Main">${nav("/how-dubbing-works", "How dubbing works", "extra")}${nav("/docs/install", "Docs")}<a href="${REPO}">GitHub</a>${nav("/download", "Download")}</nav>
+  <nav aria-label="Main">${nav("/how-dubbing-works", "How dubbing works", "extra")}${nav("/compare", "Compare", "extra")}${nav("/docs/install", "Docs", "extra")}${nav("/download", "Download")}</nav>
+  <details class="menu"><summary>Menu</summary><nav class="panel" aria-label="All pages"><div class="wrap">${menu
+    .map(
+      ([name, links]) =>
+        `<div><h2>${name}</h2>${links.map(([href, text]) => `<a href="${href}"${href === `/${path}` ? ' aria-current="page"' : ""}>${text}</a>`).join("")}</div>`,
+    )
+    .join("")}</div></nav></details>
 </div></header>
 <div id="content">${body}</div>
 <footer class="wrap">

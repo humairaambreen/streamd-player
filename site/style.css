@@ -109,6 +109,78 @@ p {
 .top nav a[aria-current] {
   color: var(--text);
 }
+.menu summary {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  cursor: pointer;
+  list-style: none;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu[open] summary {
+  color: var(--muted);
+}
+.top .panel {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  display: block;
+  max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border-block: 1px solid var(--line);
+}
+.panel .wrap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  padding-block: 32px 40px;
+}
+.panel h2 {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+.top .panel a {
+  display: block;
+  padding: 8px 0;
+  color: var(--text);
+  line-height: 24px;
+}
+.top .panel a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.top .panel a[aria-current] {
+  color: var(--muted);
+}
+.status {
+  margin: 40px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.status li {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.status h3 {
+  font-size: 18px;
+  line-height: 26px;
+}
+.status .done {
+  color: var(--muted);
+}
 /* The big scrolls start underneath the bar at the top. */
 .live #track,
 .live #run {
@@ -574,6 +646,10 @@ article li > p {
   }
   .top nav .extra {
     display: none;
+  }
+  .panel .wrap {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 24px;
   }
   .pair,
   .pair.flip {
