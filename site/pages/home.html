@@ -6,7 +6,7 @@
       <header class="hero">
         <img class="mark" src="orbit.small.webp" width="700" height="700" alt="The streamd logo, a folded ribbon">
         <h1>Hear any film in your language</h1>
-        <p>streamd is a free, open source player for Windows, macOS and Linux. It dubs films into 12 languages in the actors' own voices, entirely on your own computer.</p>
+        <p>streamd is a free, open source video player for Windows, macOS and Linux. It dubs films into 12 languages in the actors' own voices, entirely on your own computer.</p>
         <div class="actions">{{button}}<a class="button quiet" href="/how-dubbing-works">How dubbing works</a></div>
         <p class="hint">Scroll to go through the screen</p>
         <button type="button" class="tilt" id="tilt" hidden>Tilt your phone to look around</button>
@@ -54,7 +54,7 @@
       </section>
       <section class="cap">
         <h2>Lock a folder</h2>
-        <p>Your films are sealed with post-quantum encryption, ML-KEM-768, made to hold up against quantum computers too.</p>
+        <p>Your films are sealed with post-quantum encryption, <span style="white-space:nowrap">ML-KEM-768</span>, made to hold up against quantum computers too.</p>
         <p class="more"><a href="/docs/privacy#how-the-encryption-works">How the encryption works</a></p>
         <figure><img loading="lazy" src="images/new-locked-folder.webp" width="1920" height="1179" alt="Making a locked folder in streamd"></figure>
       </section>
@@ -84,8 +84,8 @@
   <section class="wrap pair">
     <div><h2>An old laptop can do this</h2>
       <p class="lead">Every dub on this site was made on a 2020 MacBook Air, the first one with M1, with 8 GB of memory. It's slow there, but it works. If that laptop can do it, yours can probably do it faster.</p>
-      <p class="lead"><a href="/how-dubbing-works">Take a dubbed scene apart</a></p></div>
-    <img src="images/dub.webp" width="1920" height="1179" loading="lazy" alt="Choosing Hindi in streamd's dubbing menu, over a scene from Sintel">
+      <p class="lead"><a href="/how-dubbing-works">Take a dubbed scene apart</a> or <a href="/dub-a-movie">dub a film of your own</a></p></div>
+    <img src="images/dub.webp" width="1920" height="1179" loading="lazy" alt="Choosing a language in streamd's dubbing menu, over a scene from Sintel">
   </section>
 
   <section class="wrap pair flip">
@@ -98,21 +98,9 @@
   <section class="wrap" id="compare">
     <h2>Next to the players you know</h2>
     <p class="lead">What each one does by itself, and what it needs help with.</p>
-    <div class="scroll" tabindex="0" role="region" aria-label="streamd compared with VLC, mpv and PotPlayer"><table class="versus">
-      <thead><tr><td></td><th scope="col" class="us">streamd</th><th scope="col">VLC</th><th scope="col">mpv</th><th scope="col">PotPlayer</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Dubs films in the actors' own voices</th><td class="us">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><th scope="row">Watch together</th><td class="us">Yes</td><td>With Syncplay</td><td>With Syncplay</td><td class="no">No</td></tr>
-        <tr><th scope="row">Locked folders, post-quantum encryption</th><td class="us">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><th scope="row">Torrents while they download</th><td class="us">Yes</td><td>With a plugin</td><td>With a script</td><td class="no">No</td></tr>
-        <tr><th scope="row">YouTube links</th><td class="us">Yes</td><td class="no">No</td><td>With yt-dlp</td><td>Yes</td></tr>
-        <tr><th scope="row">Sends films to a Chromecast</th><td class="us">Yes</td><td>Yes</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><th scope="row">Open source</th><td class="us">Yes</td><td>Yes</td><td>Yes</td><td class="no">No</td></tr>
-        <tr><th scope="row">Computers</th><td class="us">Windows, macOS, Linux</td><td>Windows, macOS, Linux</td><td>Windows, macOS, Linux</td><td>Windows</td></tr>
-        <tr><th scope="row">Phone app</th><td class="us">Soon</td><td>Android, iOS</td><td>Android</td><td class="no">No</td></tr>
-      </tbody>
-    </table></div>
+    {{versus}}
     <p class="credit">Checked in January 2027, with VLC 3.0.23. Something wrong or out of date? <a href="https://github.com/humairaambreen/streamd-player/issues">Tell me</a></p>
+    <p class="lead"><a href="/compare">The long version, with sources</a></p>
   </section>
 
   <section class="wrap">

@@ -316,6 +316,29 @@ h2 {
   width: 180px;
   color: var(--muted);
 }
+.tilt {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.tilt[hidden] {
+  display: none;
+}
+.read {
+  padding-block: 72px 96px;
+}
+.read article {
+  max-width: 720px;
+}
+.read .scroll {
+  margin: 40px 0;
+}
 .scroll {
   margin-top: 40px;
   overflow-x: auto;

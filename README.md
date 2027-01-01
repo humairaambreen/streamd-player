@@ -1,17 +1,19 @@
 <p align="center"><img src="assets/icon.png" width="128" alt=""></p>
 <h1 align="center">streamd</h1>
-<p align="center">A media player that can dub films into your language, on your own computer.</p>
+<p align="center">A free, open source video player that dubs films into your language, on your own computer.</p>
 <p align="center">
   <a href="https://streamd.pages.dev/">Website</a> ·
   <a href="https://github.com/humairaambreen/streamd-player/releases/latest">Download</a> ·
-  <a href="https://streamd.pages.dev/docs/install">Docs</a>
+  <a href="https://streamd.pages.dev/docs/install">Docs</a> ·
+  <a href="https://streamd.pages.dev/dub-a-movie">Dub a movie</a> ·
+  <a href="https://streamd.pages.dev/compare">Next to VLC, mpv and PotPlayer</a>
 </p>
 
 ![streamd's home screen, with Big Buck Bunny in front](docs/images/home.webp)
 
 Paste a link, drop a file or open a torrent, and it plays. If the film isn't in your language, streamd can dub it. It keeps the actors' own voices, the music and the effects, and nothing gets uploaded anywhere.
 
-You can [take a scene apart](https://streamd.pages.dev/how-dubbing-works) and hear it in English and in the Hindi streamd made from it. That dub came from a 2020 MacBook Air with M1 and 8 GB, so your computer can probably do it faster.
+You can [take a scene apart](https://streamd.pages.dev/how-dubbing-works) and hear it before and after the dub. That dub came from a 2020 MacBook Air with M1 and 8 GB, so your computer can probably do it faster.
 
 ## Get it
 
@@ -36,7 +38,7 @@ After that it tells you when there's a new version and updates itself if you say
 - **Saves** things for offline
 - **Locks** folders behind a password, encrypted on disk
 
-![Choosing Hindi in the dubbing menu](docs/images/dub.webp)
+![Choosing a language in the dubbing menu](docs/images/dub.webp)
 
 Dubbing is the heavy part. It downloads 7.2 GB of models once, wants 8 GB of memory at the very least, and is slow without a good graphics card. It uses whichever card you have: NVIDIA, AMD, Intel or Apple.
 

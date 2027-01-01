@@ -339,7 +339,7 @@
       x.fillText(s, 6, 20 + r * 24);
     }
     hex = u;
-    look.reach = clamp(Math.min(W, H) * 0.022, 12, 24);
+    look.reach = clamp(Math.min(W, H) * 0.03, 14, 34);
     look.room = 1 + (2 * look.reach) / Math.min(W, H) + 0.004;
     unit = H * (tall ? 0.95 : 1.15);
     deep = worlds[8].at + 0.12;
@@ -416,20 +416,23 @@
     return { i, x: x / n, y: y / n };
   };
 
-  // ---- Looking around: the mouse, or the tilt of a phone, moves the camera a little to the side ----
-  // `want` is where to look, from -1 to 1. The scene is drawn slightly too large, so its edge never comes into view.
-  const look = { x: 0, y: 0, vx: 0, vy: 0, wantX: 0, wantY: 0, px: 0, py: 0, room: 1, reach: 0 };
+  // ---- Looking around: the camera moves a little to the side, and the scene turns with it ----
+  // The scene is drawn slightly too large, so its edge never comes into view.
+  const look = { px: 0, py: 0, room: 1, reach: 0 },
+    wordsBox = $(".words");
   const lean = (dt) => {
-    const k = 7;
-    look.vx += ((look.wantX - look.x) * k - 2 * look.vx) * k * dt;
-    look.vy += ((look.wantY - look.y) * k - 2 * look.vy) * k * dt;
-    look.x += look.vx * dt;
-    look.y += look.vy * dt;
-    const px = -look.x * look.reach,
-      py = -look.y * look.reach;
-    if (Math.abs(px - look.px) + Math.abs(py - look.py) < 0.04) return false;
-    look.px = px;
-    look.py = py;
+    if (!around.follow(dt)) return false;
+    look.px = -around.x * look.reach;
+    look.py = -around.y * look.reach;
+    const far = Math.max(W, H),
+      a = around.x * 0.042,
+      b = around.y * 0.034,
+      fit = (1 + (Math.abs(Math.sin(a)) * W + Math.abs(Math.sin(b)) * H) / 2 / far) / Math.cos(a) / Math.cos(b) + 0.001;
+    cv.style.transform = logo.style.transform =
+      Math.abs(a) + Math.abs(b) < 0.0003
+        ? ""
+        : `perspective(${far}px) rotateX(${b.toFixed(5)}rad) rotateY(${(-a).toFixed(5)}rad) scale(${fit.toFixed(5)})`;
+    if (!tall) wordsBox.style.transform = `translate(${(look.px * 0.4).toFixed(2)}px,${(look.py * 0.4).toFixed(2)}px)`;
     return true;
   };
   // The same movement in the units of world v, for a thing that moves `n` times as far as the screen behind it.
@@ -437,46 +440,6 @@
     const k = (n * Math.min(1, v.s)) / v.s;
     return [look.px * k, look.py * k];
   };
-  addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    look.wantX = clamp((e.clientX / innerWidth) * 2 - 1, -1);
-    look.wantY = clamp((e.clientY / innerHeight) * 2 - 1, -1);
-  });
-  document.documentElement.addEventListener("pointerleave", () => (look.wantX = look.wantY = 0));
-  // However the phone is held counts as straight ahead, and that follows slowly when the hand moves.
-  let held = null;
-  const tilt = (e) => {
-    if (e.beta === null || e.gamma === null) return;
-    const turned = (((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360) / 90,
-      [x, y] = [
-        [e.gamma, e.beta],
-        [e.beta, -e.gamma],
-        [-e.gamma, -e.beta],
-        [-e.beta, e.gamma],
-      ][turned];
-    if (!held || held.turned !== turned || Math.abs(x - held.x) > 60 || Math.abs(y - held.y) > 60)
-      held = { x, y, turned, t: e.timeStamp };
-    const k = Math.min(1, (e.timeStamp - held.t) / 8000);
-    held.t = e.timeStamp;
-    held.x += (x - held.x) * k;
-    held.y += (y - held.y) * k;
-    look.wantX = clamp((held.x - x) / 16, -1);
-    look.wantY = clamp((held.y - y) / 16, -1);
-  };
-  if (matchMedia("(pointer: coarse)").matches && window.DeviceOrientationEvent) {
-    const ask = DeviceOrientationEvent.requestPermission,
-      b = $("#tilt");
-    if (!ask) addEventListener("deviceorientation", tilt);
-    else {
-      // an iPhone only tells after a tap and a yes
-      b.hidden = false;
-      b.addEventListener("click", async () => {
-        const yes = await ask.call(DeviceOrientationEvent).catch(() => "denied");
-        b.hidden = true;
-        if (yes === "granted") addEventListener("deviceorientation", tilt);
-      });
-    }
-  }
 
   // v is the world being drawn: scale s, camera x and y
   const at = (v, near = 0) => {
@@ -638,7 +601,7 @@
           h = w.hole,
           t = h.w * 0.022;
         at(v);
-        cover(picture("bunny"), ...aside(v, -0.8), w.w * look.room, w.h * look.room);
+        cover(picture("bunny"), ...aside(v, -1.2), w.w * (look.room * 1.25 - 0.25), w.h * (look.room * 1.25 - 0.25));
         const foot = w.h * (tall ? 0.3 : 0.345),
           fx = h.x;
         g.save();
@@ -672,7 +635,7 @@
           t = h.w * 0.02;
         at(v);
         const shot = talking && steady(talk.v) ? talk.v : bridgeFrame();
-        if (shot) cover(shot, ...aside(v, -0.8), w.w * look.room, w.h * look.room);
+        if (shot) cover(shot, ...aside(v, -1.2), w.w * (look.room * 1.25 - 0.25), w.h * (look.room * 1.25 - 0.25));
         else box(0, 0, w.w, w.h, "#1a1f18");
         at(v);
         g.strokeStyle = "#101011";
@@ -1106,7 +1069,7 @@
         gl.viewport(0, 0, logo.width, logo.height);
         gl.uniform1f(U.angle, (now / 6000) * TAU);
         gl.uniform1f(U.roll, roll);
-        gl.uniform1f(U.sway, Math.sin(now / 3100) * 0.3 + look.x * 0.25);
+        gl.uniform1f(U.sway, Math.sin(now / 3100) * 0.3 + around.x * 0.35);
         gl.uniform1f(U.alpha, alpha);
         gl.uniform1f(U.size, s * fine);
         gl.uniform2f(U.mid, x * fine, (H - y) * fine);

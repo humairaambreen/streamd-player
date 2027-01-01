@@ -1,11 +1,13 @@
 // Makes the website in dist/site: the pages in site/pages, and one page for each file in docs/.
 // Run with: cd site && npm install && npm run build
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { marked } from "marked";
 
 const SITE = "https://streamd.pages.dev";
 const REPO = "https://github.com/humairaambreen/streamd-player";
 const RELEASE = `${REPO}/releases/latest/download`;
+export const KEY = "5f0c3a7e9b2d4861a3c7e5d9f1b06284"; // public, see announce.mjs
 const root = new URL("..", import.meta.url).pathname;
 const out = `${root}dist/site/`;
 const read = (path) => readFileSync(`${root}${path}`, "utf8");
@@ -16,53 +18,63 @@ const icons = JSON.parse(read("site/icons.json"));
 export const pages = {
   "": {
     file: "home",
-    title: "streamd: a free media player that dubs films into your language",
+    title: "streamd: free AI dubbing video player for Windows, Mac, Linux",
     about:
-      "A free, open source media player for Windows, macOS and Linux. It plays files, links and torrents, and dubs films into 12 languages in the actors' own voices, on your computer.",
+      "Free, open source video player that dubs movies into 12 languages in the actors' own voices, offline on your computer. Plays files, links and torrents.",
     share: "Hear any film in your language",
     css: ["dive", "app"],
-    js: ["media", "glide", "dive", "app"],
+    js: ["media", "glide", "look", "dive", "app"],
   },
   "how-dubbing-works": {
     file: "dubbing",
-    title: "How AI film dubbing works, on your own computer | streamd",
+    title: "How AI movie dubbing works, in the actor's own voice | streamd",
     about:
-      "Scroll a real film scene apart and watch streamd dub it from English into Hindi in the actor's own voice, step by step. Made on a 2020 MacBook Air.",
+      "Scroll a real film scene apart and watch streamd dub it in the actor's own voice, step by step. Made on a 2020 MacBook Air.",
     share: "A film scene, taken apart",
     css: ["apart"],
-    js: ["media", "glide", "apart"],
+    js: ["media", "glide", "look", "apart"],
   },
   download: {
     file: "download",
-    title: "Download streamd for Windows, macOS and Linux",
+    title: "Download streamd, a free video player for Windows, Mac and Linux",
     about: "Download streamd, the free media player that dubs films offline. For Windows 10 and 11, Macs with Apple silicon, and Linux.",
     share: "Download streamd",
   },
+  "dub-a-movie": {
+    file: "dub",
+    title: "How to dub a movie into another language, free and offline",
+    about:
+      "Dub a movie into any of 12 languages on your own computer, for free, in the actors' own voices. Step by step, with pictures.",
+    share: "Dub a movie yourself",
+  },
+  compare: {
+    file: "compare",
+    title: "A VLC alternative that dubs movies: streamd, VLC, mpv, PotPlayer",
+    about:
+      "streamd compared with VLC, mpv and PotPlayer: dubbing, torrents, YouTube links, watching together, casting and locked folders, with sources.",
+    share: "streamd, VLC, mpv and PotPlayer",
+  },
 };
 export const docs = {
-  install: ["Install", "How to install streamd on Windows, macOS and Linux, and what to click when your computer warns you."],
+  install: ["Install", "How to install streamd on Windows, macOS and Linux, and what to click when your computer warns you.", "How to install streamd on Windows, Mac and Linux"],
   playing: [
     "Playing things",
-    "Play files, links, playlists and torrents in streamd. Every key, subtitles, saving offline, and a picture of every menu.",
-  ],
+    "Play files, links, playlists and torrents in streamd. Every key, subtitles, saving offline, and a picture of every menu.", "Play files, links and torrents, with every shortcut"],
   dubbing: [
     "Dubbing",
-    "Dub a film into Hindi, Spanish, French and nine other languages offline with streamd. What it needs and how long it takes.",
-  ],
+    "Dub a film into any of 12 languages offline with streamd. What it needs and how long it takes.", "Dub films offline: languages, memory and speed"],
   together: [
     "Watch together",
-    "Watch a film in step with a friend, with chat and without accounts. How to start and join a party in streamd.",
-  ],
+    "Watch a film in step with a friend, with chat and without accounts. How to start and join a party in streamd.", "Watch movies together online, without an account"],
   casting: [
     "Casting",
-    "Send a video or your whole screen from streamd to a Chromecast or smart TV, or let other devices cast to your computer.",
-  ],
-  catalogs: ["Playlists and catalogs", "Add M3U playlists and your own catalogs of films to streamd."],
-  privacy: ["Privacy and locked folders", "What streamd connects to, how locked folders are encrypted, and how to lock the whole app."],
-  updates: ["Updates", "How streamd updates itself, and what to do when it can't."],
-  faq: ["Questions", "Is streamd free, does it upload your films, will it run on your computer? Short answers."],
-  troubleshooting: ["When something's wrong", "Fixes for links that won't play, slow dubbing, parties that won't connect and a full disk."],
-  building: ["Building it yourself", "Build streamd from source with Rust and libmpv, and find your way around the code."],
+    "Send a video or your whole screen from streamd to a Chromecast or smart TV, or let other devices cast to your computer.", "Cast a video from your computer to a TV or Chromecast"],
+  catalogs: ["Playlists and catalogs", "Add M3U playlists and your own catalogs of films to streamd.", "Add M3U playlists and catalogs"],
+  privacy: ["Privacy and locked folders", "What streamd connects to, how locked folders are encrypted, and how to lock the whole app.", "Lock a folder of videos with post-quantum encryption"],
+  updates: ["Updates", "How streamd updates itself, and what to do when it can't.", "How updates work"],
+  faq: ["Questions", "Is streamd free, does it upload your films, will it run on your computer? Short answers.", "Questions about streamd, answered"],
+  troubleshooting: ["When something's wrong", "Fixes for links that won't play, slow dubbing, parties that won't connect and a full disk.", "Fix videos that won't play and slow dubbing"],
+  building: ["Building it yourself", "Build streamd from source with Rust and libmpv, and find your way around the code.", "Build streamd from source with Rust and libmpv"],
 };
 
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -82,6 +94,7 @@ const systems = [
 const parts = {
   version,
   release: RELEASE,
+  versus: read("site/pages/versus.html"),
   button: `<a class="button" data-download href="/download">Download streamd</a>`,
   systems: `<div class="systems">${systems.map(([os, name, needs, label, file]) => `<div data-os="${os}"><h3>${name}</h3><p>${needs}</p><a class="button" href="${RELEASE}/${file}">${icon(os)}${label}</a></div>`).join("")}</div>
       <small>Windows and macOS warn you the first time, because streamd isn't signed with a paid certificate. <a href="/docs/install">What to click</a></small>`,
@@ -110,6 +123,8 @@ const app = {
   "@type": "SoftwareApplication",
   "@id": `${SITE}/#app`,
   name: "streamd",
+  alternateName: "streamd video player",
+  image: `${SITE}/icon-256.png`,
   url: `${SITE}/`,
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Windows 10, Windows 11, macOS 15, Linux",
@@ -128,7 +143,7 @@ const app = {
     "Plays files, links, playlists and torrents",
     "Watch together with chat",
     "Casts to Chromecast and smart TVs",
-    "Encrypted locked folders",
+    "Locks folders with post-quantum encryption (ML-KEM-768)",
     "Saves for offline",
   ],
 };
@@ -162,6 +177,7 @@ ${
 <meta property="og:image" content="${SITE}${share}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escape(title)}">
 <meta name="twitter:card" content="summary_large_image">`
 }
 <meta name="theme-color" content="#0e0e0f">
@@ -180,6 +196,8 @@ ${js.length ? '<script>if (!matchMedia("(prefers-reduced-motion: reduce)").match
 <footer class="wrap">
   <span>streamd is free software, made by <a href="https://github.com/humairaambreen">Humaira Ambreen</a></span>
   <a href="/how-dubbing-works">How dubbing works</a>
+  <a href="/dub-a-movie">Dub a movie</a>
+  <a href="/compare">Compare</a>
   <a href="/docs/faq">Questions</a>
   <a href="/docs/privacy">Privacy</a>
   <a href="${REPO}/blob/main/CHANGELOG.md">Changes</a>
@@ -194,6 +212,16 @@ ${js.map((j) => `<script src="/${j}.js" defer></script>\n`).join("")}<script src
 };
 const write = (path, text) => writeFileSync(`${out}${path}`, text);
 const fill = (name) => read(`site/pages/${name}.html`).replace(/\{\{(\w+)\}\}/g, (_, key) => parts[key]);
+// The day a file last changed, for search engines
+const today = new Date().toISOString().slice(0, 10);
+const changed = (path) => {
+  try {
+    const git = (...a) => execFileSync("git", ["-C", root, ...a, "--", path], { encoding: "utf8" }).trim();
+    return git("status", "--porcelain") ? today : git("log", "-1", "--format=%cs") || today;
+  } catch {
+    return today;
+  }
+};
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   rmSync(out, { recursive: true, force: true });
@@ -214,7 +242,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   cpSync(`${root}docs/images`, `${out}images`, { recursive: true });
 
   const extra = {
-    "": [app, { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "streamd" }],
+    "": [app, { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "streamd", alternateName: ["streamd player", "streamd video player"] }],
     "how-dubbing-works": [
       {
         "@type": "TechArticle",
@@ -224,7 +252,44 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
         author: app.author,
         about: { "@id": `${SITE}/#app` },
       },
+      {
+        "@type": "VideoObject",
+        name: "A scene from Tears of Steel, dubbed from English into Hindi by streamd",
+        description: "30 seconds of Tears of Steel. The page plays it in English and in the Hindi that streamd made from it, in the actors' own voices.",
+        thumbnailUrl: `${SITE}/og/how-dubbing-works.jpg`,
+        uploadDate: "2026-12-31T00:00:00Z",
+        duration: "PT30S",
+        contentUrl: `${SITE}/media/scene.h264.mp4`,
+      },
       crumbs(["streamd", "/"], ["How dubbing works", "/how-dubbing-works"]),
+    ],
+    "dub-a-movie": [
+      {
+        "@type": "HowTo",
+        name: pages["dub-a-movie"].title,
+        description: pages["dub-a-movie"].about,
+        image: `${SITE}/images/dub.webp`,
+        tool: "streamd",
+        step: [...read("site/pages/dub.html").match(/<ol>(.*?)<\/ol>/s)[1].matchAll(/<li>(.*?)<\/li>/gs)].map(([, t], i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          text: plain(t),
+        })),
+      },
+      crumbs(["streamd", "/"], ["Dub a movie", "/dub-a-movie"]),
+    ],
+    compare: [
+      {
+        "@type": "Article",
+        headline: pages.compare.title,
+        description: pages.compare.about,
+        image: `${SITE}/og/compare.jpg`,
+        dateModified: changed("site/pages/compare.html"),
+        author: app.author,
+        about: { "@id": `${SITE}/#app` },
+      },
+      app,
+      crumbs(["streamd", "/"], ["Compare", "/compare"]),
     ],
     download: [app, crumbs(["streamd", "/"], ["Download", "/download"])],
   };
@@ -238,7 +303,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   const list = Object.entries(docs);
   const link = ([slug, [name]], here) => `<a href="/docs/${slug}"${slug === here ? ' aria-current="page"' : ""}>${name}</a>`;
   const size = 'width="1920" height="1179" loading="lazy"';
-  for (const [i, [slug, [name, about]]] of list.entries()) {
+  for (const [i, [slug, [name, about, title]]] of list.entries()) {
     const body = marked
       .parse(read(`docs/${slug}.md`))
       .replace(/href="([a-z]+)\.md(#[\w-]+)?"/g, 'href="/docs/$1$2"')
@@ -266,7 +331,8 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     else
       data.push({
         "@type": "TechArticle",
-        headline: name,
+        headline: title,
+        dateModified: changed(`docs/${slug}.md`),
         description: about,
         image: `${SITE}/og/docs-${slug}.jpg`,
         author: app.author,
@@ -276,7 +342,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
       `docs/${slug}.html`,
       page({
         path: `docs/${slug}`,
-        title: `${name} | streamd docs`,
+        title: `${title} | streamd`,
         about,
         here: "/docs/install",
         data,
@@ -294,7 +360,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   const all = [...Object.keys(pages), ...list.map(([slug]) => `docs/${slug}`)];
   write(
     "sitemap.xml",
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${all.map((p) => `<url><loc>${SITE}/${p}</loc></url>`).join("\n")}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${all.map((p) => `<url><loc>${SITE}/${p}</loc><lastmod>${changed(p.startsWith("docs/") ? `${p}.md` : `site/pages/${pages[p].file}.html`)}</lastmod></url>`).join("\n")}\n</urlset>\n`,
   );
   write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   write("_redirects", "/docs /docs/install 302\n/faq /docs/faq 301\n/windows /download 302\n/mac /download 302\n/linux /download 302\n");
@@ -312,9 +378,19 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
         "\n",
       )}\n\n## Docs\n\n${list.map(([s, [n, a]]) => `- [${n}](${SITE}/docs/${s}): ${a}`).join("\n")}\n\n## Full text\n\n- [Everything in one file](${SITE}/llms-full.txt)\n`,
   );
+  // IndexNow: search engines read this file to see that the notice from announce.mjs is ours
+  write(`${KEY}.txt`, KEY);
+  const text = (name) =>
+    plain(
+      fill(name)
+        .replace(/<h1>/g, "# ")
+        .replace(/<h2>/g, "\n## ")
+        .replace(/<li>/g, "- ")
+        .replace(/<\/t[hd]><t/g, "</td> | <t"),
+    ).replace(/\n\s*\n+/g, "\n\n").replace(/^[ \t]+/gm, "");
   write(
     "llms-full.txt",
-    list
+    `${text("dub")}\n\n${text("compare")}\n\n` + list
       .map(([slug]) =>
         read(`docs/${slug}.md`)
           .replace(/^\s*!\[.*?\]\(.*?\)\n/gm, "")

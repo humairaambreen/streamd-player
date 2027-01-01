@@ -26,20 +26,6 @@
   line-height: 20px;
   color: var(--muted);
 }
-.tilt {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-.tilt[hidden] {
-  display: none;
-}
 .more {
   font-size: 15px;
 }
@@ -215,18 +201,36 @@ html:not(.live) .mark {
     font-size: 16px;
     line-height: 25px;
   }
+  /* On a phone the words keep to a corner, left and right in turn, and leave the scene alone */
   .live .cap {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
-    padding: 22px 24px 24px;
-    gap: 10px;
+    left: 12px;
+    right: auto;
+    bottom: 16px;
+    width: 232px;
+    padding: 16px;
+    gap: 8px;
   }
-  .live .cap p,
-  .lines dd {
-    font-size: 15px;
-    line-height: 23px;
+  .live .cap:nth-of-type(even) {
+    left: auto;
+    right: 12px;
+  }
+  .live .cap h2 {
+    font-size: 22px;
+    line-height: 26px;
+    letter-spacing: -0.02em;
+  }
+  .live .cap p {
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .hear button {
+    padding: 0 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .live .cap .lines,
+  .live .cap .credit {
+    display: none;
   }
   .live .end {
     bottom: 8svh;

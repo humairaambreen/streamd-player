@@ -676,8 +676,9 @@ const DATA = {
       k[0] === "-" ? e.style.setProperty(k, v) : (e.style[k] = v);
     }
   };
+  // The mouse or the phone turns whatever stands at an angle. What lies flat stays put, so the words keep their place.
   const tf = (o) =>
-    `translate3d(${o.x.toFixed(2)}px,${o.y.toFixed(2)}px,${o.z.toFixed(2)}px) rotateX(${o.rx.toFixed(3)}deg) rotateZ(${o.rz.toFixed(3)}deg) translate3d(${o.lx.toFixed(2)}px,${o.ly.toFixed(2)}px,${o.lz.toFixed(2)}px)`;
+    `translate3d(${o.x.toFixed(2)}px,${o.y.toFixed(2)}px,${o.z.toFixed(2)}px) rotateX(${(o.rx - (around.y * 7 * o.rx) / 57).toFixed(3)}deg) rotateZ(${(o.rz - (around.x * 11 * o.rx) / 57).toFixed(3)}deg) translate3d(${o.lx.toFixed(2)}px,${o.ly.toFixed(2)}px,${o.lz.toFixed(2)}px)`;
   function show(e, o) {
     set(e, "opacity", o.toFixed(3));
     set(e, "visibility", o > 0.002 ? "visible" : "hidden");
@@ -691,6 +692,13 @@ const DATA = {
     if (p > 14.5) sink *= 1 - seg(p, 14.5, 14.8);
     F.lz -= sink;
     if (sink) F.rx = F.rx + sink * 0.09;
+    // While the film fills the window it leans a little, and is a little larger so its edge stays out of sight
+    const full = seg(F.s, 0.9, 1);
+    if (full) {
+      F.s *= 1 + 0.035 * full;
+      F.x -= around.x * 16 * full;
+      F.y -= around.y * 12 * full;
+    }
     const hitOf = (e) => (e === music ? 0 : ORDER[strips.indexOf(e)] + 1);
     for (const [e, keys] of K) {
       let o = e === film ? F : { ...at(keys, p) };
@@ -821,8 +829,9 @@ const DATA = {
       sync();
       if ($("#run").getBoundingClientRect().bottom < H * 0.6) stop();
     }
+    around.follow(dt);
     frame(pos);
-    tick = pos !== to || lang ? requestAnimationFrame(loop) : 0;
+    tick = pos !== to || lang || around.busy() ? requestAnimationFrame(loop) : 0;
   }
   wake = () => {
     if (!tick) {
@@ -831,6 +840,7 @@ const DATA = {
     }
   };
   addEventListener("scroll", wake, { passive: true });
+  around.moved = wake;
   for (const e of ["seeked", "loadeddata"]) scrub.addEventListener(e, wake);
   play.addEventListener("seeked", wake);
   range.addEventListener("input", () => {

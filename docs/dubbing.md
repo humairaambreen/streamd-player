@@ -19,9 +19,9 @@ It dubs the film in sections of about 30 seconds, starting from where you are, a
 
 ## Languages
 
-English, Hindi, Spanish, French, German, Japanese, Korean, Portuguese, Arabic, Chinese, Italian and Russian.
+Arabic, Chinese, English, French, German, Hindi, Italian, Japanese, Korean, Portuguese, Russian and Spanish.
 
-Hindi has had by far the most work. Swearing is translated as swearing.
+Swearing is translated as swearing.
 
 ## How long it takes
 

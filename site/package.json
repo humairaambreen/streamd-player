@@ -4,7 +4,7 @@
   "scripts": {
     "build": "node build.mjs",
     "share": "node share.mjs",
-    "deploy": "npm run build && cd ../dist && npx --yes wrangler pages deploy site --project-name streamd --branch main --commit-dirty=true --force"
+    "deploy": "npm run build && cd ../dist && npx --yes wrangler pages deploy site --project-name streamd --branch main --commit-dirty=true --force && cd ../site && node announce.mjs"
   },
   "dependencies": {
     "marked": "15.0.12"

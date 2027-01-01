@@ -8,7 +8,7 @@ import { docs, pages } from "./build.mjs";
 
 const here = new URL(".", import.meta.url).pathname;
 const chrome = [process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find((p) => p && existsSync(p));
-const pictures = { home: null, "how-dubbing-works": "bridge", download: "home", install: "home", playing: "player", dubbing: "dub", together: "party-chat", casting: "settings-casting", catalogs: "folder", privacy: "new-locked-folder", updates: "settings-about", faq: null, troubleshooting: "settings-storage", building: null };
+const pictures = { home: null, "how-dubbing-works": "bridge", download: "home", "dub-a-movie": "dub", compare: "player", install: "home", playing: "player", dubbing: "dub", together: "party-chat", casting: "settings-casting", catalogs: "folder", privacy: "new-locked-folder", updates: "settings-about", faq: null, troubleshooting: "settings-storage", building: null };
 const all = [...Object.entries(pages).map(([path, p]) => [path || "home", p.share, path || "home"]), ...Object.entries(docs).map(([slug, [name]]) => [`docs-${slug}`, name, slug])];
 const data = (file, type) => `data:${type};base64,${readFileSync(file).toString("base64")}`;
 mkdirSync(`${here}og`, { recursive: true });
