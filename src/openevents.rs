@@ -53,7 +53,7 @@ pub fn install() {
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject, NSObject};
     use objc2::{define_class, msg_send, sel, AnyThread};
-    use objc2_foundation::NSString;
+    use objc2_foundation::{NSArray, NSString, NSURL};
 
     define_class!(
         #[unsafe(super(NSObject))]
@@ -69,13 +69,34 @@ pub fn install() {
             /// Posted just before Cocoa hands over the events that launched the app, and after it
             /// has set up its own handlers, so ours must be (re)installed here to win.
             #[unsafe(method(willFinish:))]
-            fn will_finish(&self, _note: &AnyObject) {
+            fn will_finish(&self, note: &AnyObject) {
                 register(self);
+                unsafe {
+                    let app: Option<Retained<AnyObject>> = msg_send![note, object];
+                    if let Some(app) = app {
+                        let _: () = msg_send![&*app, setServicesProvider: self];
+                    }
+                }
             }
 
             #[unsafe(method(handleUrl:withReplyEvent:))]
             fn handle_url(&self, event: &AnyObject, _reply: &AnyObject) {
                 collect(event, false);
+            }
+
+            /// "Open with streamd" in the menu of a folder in Finder, which has no "Open With" there.
+            #[unsafe(method(openFolder:userData:error:))]
+            fn open_folder(&self, board: &AnyObject, _data: *mut AnyObject, _error: *mut *mut AnyObject) {
+                unsafe {
+                    let items: Option<Retained<NSArray<AnyObject>>> = msg_send![board, pasteboardItems];
+                    for item in items.iter().flat_map(|i| i.iter()) {
+                        let url: Option<Retained<NSString>> = msg_send![&*item, stringForType: &*NSString::from_str("public.file-url")];
+                        // Finder may send a file number instead of a path. NSURL knows how to read both.
+                        if let Some(path) = url.and_then(|u| NSURL::URLWithString(&u)).and_then(|u| u.path()) {
+                            push(path.to_string());
+                        }
+                    }
+                }
             }
         }
     );

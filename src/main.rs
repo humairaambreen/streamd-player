@@ -623,6 +623,35 @@ fn scan_folder_media(dir: &Path) -> Vec<PathBuf> {
     list
 }
 
+/// For a folder that only holds more folders: a show with its seasons, or films with one each.
+/// Three levels down, and it stops looking after a while, in case someone opens a whole disk.
+fn scan_subfolders(dir: &Path) -> Vec<PathBuf> {
+    fn walk(dir: &Path, depth: usize, seen: &mut usize, out: &mut Vec<PathBuf>) {
+        let mut subs: Vec<PathBuf> = std::fs::read_dir(dir)
+            .ok()
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()) && !e.file_name().to_string_lossy().starts_with('.'))
+            .map(|e| e.path())
+            .collect();
+        subs.sort_by_key(|p| p.to_string_lossy().to_lowercase());
+        for sub in subs {
+            *seen += 1;
+            if *seen > 400 || out.len() > 2000 {
+                return;
+            }
+            out.extend(scan_folder_media(&sub));
+            if depth > 1 {
+                walk(&sub, depth - 1, seen, out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(dir, 3, &mut 0, &mut out);
+    out
+}
+
 fn sibling_videos(path: &Path) -> (Vec<PathBuf>, usize) {
     let Some(parent) = path.parent() else {
         return (vec![path.to_path_buf()], 0);
@@ -3312,7 +3341,7 @@ impl StreamdApp {
             self.open_arg(arg, ctx);
         }
         std::thread::spawn(torrent::sweep_stale);
-        std::thread::spawn(assoc::register_invites);
+        std::thread::spawn(assoc::introduce);
     }
 
     /// A file, folder, `magnet:` or web link handed over by the system or the command line.
@@ -3320,6 +3349,11 @@ impl StreamdApp {
         let arg = openevents::decode_arg(&arg);
         let p = PathBuf::from(&arg);
         if p.is_dir() {
+            // It shows up on the home screen, so whatever covers that goes first.
+            self.photo_viewer = None;
+            self.player_open = false;
+            self.settings_open = false;
+            self.search_open = false;
             self.add_folder(p, ctx);
         } else if p.is_file() {
             if is_photo_ext(&p) {
@@ -3694,9 +3728,16 @@ impl StreamdApp {
     }
 
     fn add_folder(&mut self, dir: PathBuf, ctx: &egui::Context) {
-        let files = scan_folder_media(&dir);
+        let mut files = scan_folder_media(&dir);
+        if files.is_empty() {
+            files = scan_subfolders(&dir);
+        }
         if files.is_empty() {
             self.err_msg = "No videos or photos found in that folder.".into();
+            // The grid and the first card show it themselves.
+            if !self.grid_mode && self.carousel_target != 0 {
+                self.home_toast = Some((self.err_msg.clone(), Instant::now()));
+            }
             return;
         }
         self.err_msg.clear();
@@ -8283,6 +8324,10 @@ impl StreamdApp {
                             Color32::from_rgba_unmultiplied(235, 235, 232, (ta * 235.0) as u8),
                         );
                     }
+                }
+
+                if !in_search && in_folder.is_none() && self.splash.is_none() {
+                    self.default_player_offer(ui, rect);
                 }
 
                 // A new version, in the corner the download status uses.
@@ -13233,6 +13278,19 @@ fn run_window() -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod search_tests {
+    #[test]
+    fn a_folder_of_folders_opens_what_is_inside() {
+        let t = tempfile::tempdir().unwrap();
+        for f in ["Season 2/a.mkv", "Season 1/b.mkv", "Season 1/notes.txt", ".hidden/c.mkv", "a/b/c/d/too-deep.mkv"] {
+            let p = t.path().join(f);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, b"").unwrap();
+        }
+        let found = super::scan_subfolders(t.path());
+        let names: Vec<_> = found.iter().map(|p| p.file_name().unwrap().to_str().unwrap()).collect();
+        assert_eq!(names, ["b.mkv", "a.mkv"]);
+    }
+
     #[test]
     #[ignore]
     fn live_logo_tiles_download() {

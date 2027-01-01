@@ -47,6 +47,22 @@ tar -xzf streamd-linux-x64.tar.gz
 
 This puts streamd in `~/.local/opt/streamd` and adds it to your apps menu. It doesn't need root. To remove it, run `./streamd-linux-x64/install.sh --remove`.
 
+## Open every video with streamd
+
+streamd asks once on its home screen. Later, go to **Settings, About** and press **Make streamd the default video player**.
+
+- **macOS** asks about each file type, one after the other. Choose **Use "streamd"** each time.
+- **Windows** opens its own settings, because only you can choose there. On Windows 11, pick streamd for each video type. On Windows 10, pick it under **Video player**.
+- **Linux** is done straight away.
+
+## Open a folder with streamd
+
+Right-click a folder and choose **Open with streamd**. Double-clicking a folder still opens it the normal way.
+
+- **macOS** puts it at the bottom of the menu, or under **Services**.
+- **Windows 11** puts it under **Show more options**.
+- **Linux** has it under **Open with**.
+
 ## Check that it works
 
 If something seems off, this lists what streamd found on your computer:

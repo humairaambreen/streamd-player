@@ -32,6 +32,11 @@ Source: "..\..\dist\streamd-windows-x64\*"; DestDir: "{app}"; Flags: recursesubd
 Root: HKCU; Subkey: "Software\Classes\streamd"; ValueType: string; ValueData: "URL:streamd invite"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\streamd"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\streamd\shell\open\command"; ValueType: string; ValueData: """{app}\streamd.exe"" ""%1"""
+; Written by streamd itself when it starts, so it is offered for videos and folders.
+Root: HKCU; Subkey: "Software\Classes\streamd.video"; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\streamd"; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\streamd\Capabilities"; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: none; ValueName: "streamd"; Flags: dontcreatekey uninsdeletevalue
 
 [Icons]
 Name: "{autoprograms}\streamd"; Filename: "{app}\streamd.exe"

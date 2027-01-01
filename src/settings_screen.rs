@@ -321,6 +321,58 @@ impl StreamdApp {
         }
     }
 
+    /// Asked once, in the corner of the home screen: should videos open here from now on?
+    pub(crate) fn default_player_offer(&mut self, ui: &mut egui::Ui, screen: Rect) {
+        if self.settings_open || self.settings_t > 0.02 || !crate::assoc::offer() {
+            return;
+        }
+        let light = self.bg_surface.solid.is_some_and(|c| {
+            0.299 * f32::from(c.r()) + 0.587 * f32::from(c.g()) + 0.114 * f32::from(c.b()) > 150.0
+        });
+        let (strong, soft) = if light { (Color32::from_gray(20), Color32::from_gray(75)) } else { (Color32::WHITE, Color32::from_gray(170)) };
+        let p = crate::assoc::player();
+        let place = Rect::from_min_size(Pos2::new(screen.left() + 24.0, screen.bottom() - 112.0), Vec2::new(360.0, 76.0));
+        if self.grid_mode {
+            // Cards scroll by underneath, so it gets a piece of the background to itself.
+            let back = Rect::from_min_max(Pos2::new(screen.left(), place.top() - 16.0), Pos2::new(place.right() + 16.0, screen.bottom()));
+            let _ = ui.interact(back, egui::Id::new("default_player_offer"), Sense::click());
+            ui.painter().rect_filled(back, 0.0, self.bg_surface.solid.unwrap_or(Color32::from_rgb(14, 14, 15)));
+        }
+        ui.scope_builder(egui::UiBuilder::new().max_rect(place), |ui| {
+            ui.spacing_mut().item_spacing = Vec2::new(16.0, 4.0);
+            ui.label(egui::RichText::new("Open your videos with streamd?").size(15.0).color(strong));
+            let about = if p.busy {
+                "Setting it up…"
+            } else if !p.note.is_empty() {
+                &p.note
+            } else if cfg!(target_os = "macos") {
+                "Your Mac asks about each file type. Choose Use \u{201c}streamd\u{201d}."
+            } else if cfg!(windows) {
+                "Windows lets you choose it in its settings."
+            } else {
+                "Videos you double-click will play here."
+            };
+            ui.label(egui::RichText::new(about).size(12.5).color(soft));
+            ui.horizontal(|ui| {
+                if p.busy {
+                    return;
+                }
+                ui.add_space(-2.0); // the buttons keep 2 points of room around their text
+                if p.note.is_empty() {
+                    if text_btn(ui, "Make it the default", strong) {
+                        crate::assoc::become_player();
+                    }
+                    if text_btn(ui, "Not now", soft) {
+                        crate::assoc::offer_answered();
+                    }
+                } else if text_btn(ui, "Done", strong) {
+                    crate::assoc::offer_answered();
+                }
+            });
+        });
+        ui.ctx().request_repaint_after(Duration::from_millis(if p.busy { 300 } else { 1000 }));
+    }
+
     /// Closes the window the normal way, so everything is saved, and then opens the new version.
     fn restart_into_update(ctx: &egui::Context) {
         update::restart_on_exit();
@@ -956,6 +1008,25 @@ impl StreamdApp {
         row(ui, "Version", Color32::WHITE, |ui| value(ui, &update::current_version()));
         if link_row(ui, "GitHub repository", Color32::WHITE, "", draw_external_arrow) {
             ctx.open_url(egui::OpenUrl::new_tab(update::SITE));
+        }
+
+        section(ui, "Default player");
+        let p = crate::assoc::player();
+        ctx.request_repaint_after(Duration::from_millis(if p.busy { 300 } else { 1000 }));
+        match p.mine {
+            Some((n, all)) if n == all => row(ui, "streamd opens your videos", Color32::WHITE, |ui| value(ui, "Default")),
+            _ if p.busy => row(ui, "Setting it up…", Color32::from_gray(190), |_| {}),
+            mine => {
+                let hint = mine.filter(|(n, _)| *n > 0).map(|(n, all)| format!("{n} of {all} file types")).unwrap_or_default();
+                if link_row(ui, "Make streamd the default video player", Color32::WHITE, &hint, draw_chevron_right) {
+                    crate::assoc::become_player();
+                }
+            }
+        }
+        if !p.note.is_empty() {
+            caption(ui, &p.note);
+        } else if cfg!(target_os = "macos") && p.mine.is_none_or(|(n, all)| n < all) {
+            caption(ui, "Your Mac asks about each file type. Choose Use \u{201c}streamd\u{201d} each time.");
         }
 
         if crate::assoc::needed() {

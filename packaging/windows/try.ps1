@@ -54,6 +54,12 @@ Watch-Consoles 6; Save-Screen look-home.png
 if ($p.HasExited) { throw "streamd closed by itself" }
 Stop-Process $p
 
+# Offered for videos and folders, without taking folders from Explorer.
+$open = (Get-ItemProperty "HKCU:/Software/Classes/Directory/shell/streamd/command")."(default)"
+$video = (Get-ItemProperty "HKCU:/Software/streamd/Capabilities/FileAssociations").".mp4"
+if ($open -notlike "*streamd.exe*%1*" -or $video -ne "streamd.video") { throw "not registered for folders and videos" }
+if ((Get-ItemProperty "HKCU:/Software/Classes/Directory/shell")."(default)") { throw "took folders from Explorer" }
+
 & "$app/bin/ffmpeg.exe" -v error -f lavfi -i testsrc2=s=1280x720:d=30 -f lavfi -i sine=d=30 -c:v libx264 -pix_fmt yuv420p clip.mp4
 # Many times over, because a picture that fails to appear may only do so now and then.
 foreach ($try in 1..8) {

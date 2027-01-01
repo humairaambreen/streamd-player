@@ -23,6 +23,10 @@ shoot() { import -window root "$1" 2>/dev/null || magick import -window root "$1
 sleep 2 && shoot look-start.png
 sleep 6 && shoot look-home.png
 kill -0 $pid || { cat app.log; echo "streamd closed by itself"; exit 1; }
+if command -v xdg-mime > /dev/null && [ "$(xdg-mime query default inode/directory)" = streamd.desktop ]; then
+    grep -rhs "^inode/directory=" /usr/share/applications/mimeinfo.cache "$HOME/.local/share/applications/mimeinfo.cache" | tr ';=' '\n\n' |
+        grep -vE '^(inode/directory|streamd.desktop|)$' && { echo "took folders from the file manager"; exit 1; }
+fi
 "$files/bin/ffmpeg" -v error -f lavfi -i testsrc2=s=1280x720:d=30 -f lavfi -i sine=d=30 -c:v libx264 -pix_fmt yuv420p clip.mp4
 kill $pid; sleep 1
 # Many times over, because a picture that fails to appear may only do so now and then.

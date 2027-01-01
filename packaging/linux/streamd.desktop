@@ -6,4 +6,4 @@ Exec=streamd %U
 Icon=streamd
 Terminal=false
 Categories=AudioVideo;Player;Video;
-MimeType=application/x-streamd;application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/streamd;video/mp4;video/x-matroska;video/webm;
+MimeType=application/x-streamd;application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/streamd;inode/directory;video/mp4;video/x-m4v;video/quicktime;video/x-matroska;video/webm;video/x-msvideo;video/vnd.avi;video/mpeg;video/mp2t;video/x-flv;video/x-ms-wmv;video/3gpp;video/ogg;
