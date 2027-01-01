@@ -86,6 +86,13 @@ const menu = [
   ["Help", [...["faq", "troubleshooting", "updates", "building"].map(doc), [`${REPO}/issues`, "Report a problem"]]],
   ["Community", [[`${REPO}/discussions/categories/ideas`, "Ask for a feature"], [`${REPO}/discussions/categories/show-and-tell`, "Show what you dubbed"], [`${REPO}/discussions`, "Discussions"], [REPO, "GitHub"], [`${REPO}/blob/main/CHANGELOG.md`, "Changes"]]],
 ];
+const groups = (path) =>
+  menu
+    .map(
+      ([name, links]) =>
+        `<div><h2>${name}</h2>${links.map(([href, text]) => `<a href="${href}"${href === `/${path}` ? ' aria-current="page"' : ""}>${text}</a>`).join("")}</div>`,
+    )
+    .join("");
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const plain = (html) =>
   html
@@ -218,25 +225,22 @@ ${js.length ? '<script>if (!matchMedia("(prefers-reduced-motion: reduce)").match
 <header class="top"><div class="wrap">
   <a class="name" href="/"><img src="/favicon.png" width="28" height="28" alt="">streamd</a>
   <nav aria-label="Main">${nav("/how-dubbing-works", "How dubbing works", "extra")}${nav("/compare", "Compare", "extra")}${nav("/docs/install", "Docs", "extra")}${nav("/download", "Download")}</nav>
-  <details class="menu"><summary>Menu</summary><nav class="panel" aria-label="All pages"><div class="wrap">${menu
-    .map(
-      ([name, links]) =>
-        `<div><h2>${name}</h2>${links.map(([href, text]) => `<a href="${href}"${href === `/${path}` ? ' aria-current="page"' : ""}>${text}</a>`).join("")}</div>`,
-    )
-    .join("")}</div></nav></details>
+  <details class="menu"><summary>Menu</summary><nav class="panel" aria-label="All pages"><div class="wrap">${groups(path)}</div></nav></details>
 </div></header>
 <div id="content">${body}</div>
-<footer class="wrap">
-  <span>streamd is free software, made by <a href="https://github.com/humairaambreen">Humaira Ambreen</a></span>
-  <a href="/how-dubbing-works">How dubbing works</a>
-  <a href="/dub-a-movie">Dub a movie</a>
-  <a href="/compare">Compare</a>
-  <a href="/docs/faq">Questions</a>
-  <a href="/docs/privacy">Privacy</a>
-  <a href="${REPO}/blob/main/CHANGELOG.md">Changes</a>
-  <a href="${REPO}/issues">Report a problem</a>
-  <a href="${REPO}/blob/main/LICENSE">GPL-3.0</a>
-</footer>
+<footer class="foot"><div class="wrap">
+  <div class="about">
+    <a class="name" href="/"><img src="/favicon.png" width="40" height="40" alt="">streamd</a>
+    <p>A free video player that dubs films in the actors' own voices, on your own computer.</p>
+    <a class="button quiet" data-download href="/download">Download streamd</a>
+  </div>
+  <nav aria-label="Footer">${groups(path)}</nav>
+  <div class="small">
+    <span>Made by <a href="https://github.com/humairaambreen">Humaira Ambreen</a></span>
+    <span>Version ${version}, <a href="${REPO}/blob/main/LICENSE">GPL-3.0</a></span>
+    <span>Films (CC) <a href="https://studio.blender.org/films/">Blender Foundation</a></span>
+  </div>
+</div></footer>
 ${js.map((j) => `<script src="/${j}.js" defer></script>\n`).join("")}<script src="/nav.js" defer></script>
 <script src="/download.js" defer></script>
 </body>
