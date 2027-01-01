@@ -136,7 +136,7 @@ parts.faq = questions
   .map((q) => `<details><summary>${q.name}</summary>${q.html}</details>`)
   .join("");
 
-const person = { "@type": "Person", "@id": `${SITE}/#maker`, name: "Humaira Ambreen", url: "https://github.com/humairaambreen" };
+const person = { "@type": "Person", "@id": "https://humairaambreen.pages.dev/#person", name: "Humaira Ambreen", url: "https://humairaambreen.pages.dev/", sameAs: ["https://github.com/humairaambreen"] };
 const maker = {
   "@type": "Organization",
   "@id": `${SITE}/#streamd`,
@@ -237,7 +237,7 @@ ${js.length ? '<script>if (!matchMedia("(prefers-reduced-motion: reduce)").match
   </div>
   <nav aria-label="Footer">${groups(path)}</nav>
   <div class="site-small">
-    <span>Made by <a href="https://github.com/humairaambreen">Humaira Ambreen</a></span>
+    <span>Made by <a href="https://humairaambreen.pages.dev/">Humaira Ambreen</a></span>
     <span>Version ${version}, <a href="${REPO}/blob/main/LICENSE">GPL-3.0</a></span>
   </div>
 </div></footer>
