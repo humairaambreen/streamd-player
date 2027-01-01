@@ -15,7 +15,7 @@ Go to the first card on the home screen and choose **New locked folder**. Give i
 
 ![The New locked folder window, with a name and a password](images/new-locked-folder.webp)
 
-The folder's own name isn't hidden, so you can tell your folders apart.
+The folder's name still shows on your home screen, so you can tell your folders apart. The names of the files inside are encrypted too.
 
 ## Sharing a folder
 
@@ -27,6 +27,18 @@ In **Settings, Privacy** you can set a passphrase for opening streamd and encryp
 
 ![The Privacy page in settings](images/settings-privacy.webp)
 
-## The details
+## How the encryption works
 
-Files are encrypted with ChaCha20-Poly1305. The keys are protected with ML-KEM-768, and passwords are stretched with PBKDF2 or Argon2id. No outside expert has reviewed this code, so don't stake your safety on it.
+streamd uses post-quantum encryption. Someone could copy your files today and keep them until a quantum computer can break the older kinds of encryption. The kind streamd uses was designed with that in mind.
+
+| | |
+| --- | --- |
+| **Locked folders** | Every file gets its own key, protected with ML-KEM-768. The content is encrypted with ChaCha20-Poly1305 |
+| **Your password** | Stretched with Argon2id, using 256 MB of memory for each guess, which makes guessing slow and expensive |
+| **`.streamd` files with a password** | The same as locked folders |
+| **Watch together** | A new ML-KEM-768 key for every party. Video and chat are encrypted with ChaCha20-Poly1305 |
+| **Your library and saved keys** | ML-KEM-768 and ChaCha20-Poly1305, signed with ML-DSA-65 so a changed file is refused |
+
+ML-KEM and ML-DSA are the American standards for post-quantum cryptography, FIPS 203 and FIPS 204.
+
+A good lock doesn't help with a weak password, or if someone already controls your computer. No outside expert has reviewed this code, so don't stake your safety on it.

@@ -24,13 +24,21 @@ On that 2020 MacBook Air, 30 seconds of film takes several minutes. With a prope
 
 Yes, without any setup. It works with NVIDIA, AMD, Intel and Apple graphics. If a model doesn't fit on the card, it runs on the processor instead.
 
+## How is it different from VLC?
+
+VLC plays films. streamd also dubs them into your language, lets you watch with friends, plays torrents while they download and locks folders with post-quantum encryption. VLC also runs on phones, and a phone app for streamd is coming soon. [See them side by side](https://streamd.pages.dev/#compare)
+
+## What is post-quantum encryption?
+
+Encryption designed to hold up even against future quantum computers. streamd uses it, in the form of ML-KEM-768, for locked folders and watch parties. [How the encryption works](privacy.md#how-the-encryption-works)
+
 ## Why does Windows or macOS warn me?
 
 Because streamd isn't signed with a paid certificate. [Here's what to click.](install.md)
 
 ## Is there a phone app?
 
-No, only Windows, macOS and Linux. You can cast to streamd from a phone, and from streamd to a TV. [Casting](casting.md)
+Not yet, but one is coming soon. Today streamd runs on Windows, macOS and Linux. You can cast to streamd from a phone, and from streamd to a TV. [Casting](casting.md)
 
 ## Can it play Netflix?
 

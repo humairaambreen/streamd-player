@@ -339,6 +339,8 @@
       x.fillText(s, 6, 20 + r * 24);
     }
     hex = u;
+    look.reach = clamp(Math.min(W, H) * 0.022, 12, 24);
+    look.room = 1 + (2 * look.reach) / Math.min(W, H) + 0.004;
     unit = H * (tall ? 0.95 : 1.15);
     deep = worlds[8].at + 0.12;
     down = deep * unit + H * 0.5;
@@ -414,13 +416,83 @@
     return { i, x: x / n, y: y / n };
   };
 
+  // ---- Looking around: the mouse, or the tilt of a phone, moves the camera a little to the side ----
+  // `want` is where to look, from -1 to 1. The scene is drawn slightly too large, so its edge never comes into view.
+  const look = { x: 0, y: 0, vx: 0, vy: 0, wantX: 0, wantY: 0, px: 0, py: 0, room: 1, reach: 0 };
+  const lean = (dt) => {
+    const k = 7;
+    look.vx += ((look.wantX - look.x) * k - 2 * look.vx) * k * dt;
+    look.vy += ((look.wantY - look.y) * k - 2 * look.vy) * k * dt;
+    look.x += look.vx * dt;
+    look.y += look.vy * dt;
+    const px = -look.x * look.reach,
+      py = -look.y * look.reach;
+    if (Math.abs(px - look.px) + Math.abs(py - look.py) < 0.04) return false;
+    look.px = px;
+    look.py = py;
+    return true;
+  };
+  // The same movement in the units of world v, for a thing that moves `n` times as far as the screen behind it.
+  const aside = (v, n) => {
+    const k = (n * Math.min(1, v.s)) / v.s;
+    return [look.px * k, look.py * k];
+  };
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    look.wantX = clamp((e.clientX / innerWidth) * 2 - 1, -1);
+    look.wantY = clamp((e.clientY / innerHeight) * 2 - 1, -1);
+  });
+  document.documentElement.addEventListener("pointerleave", () => (look.wantX = look.wantY = 0));
+  // However the phone is held counts as straight ahead, and that follows slowly when the hand moves.
+  let held = null;
+  const tilt = (e) => {
+    if (e.beta === null || e.gamma === null) return;
+    const turned = (((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360) / 90,
+      [x, y] = [
+        [e.gamma, e.beta],
+        [e.beta, -e.gamma],
+        [-e.gamma, -e.beta],
+        [-e.beta, e.gamma],
+      ][turned];
+    if (!held || held.turned !== turned || Math.abs(x - held.x) > 60 || Math.abs(y - held.y) > 60)
+      held = { x, y, turned, t: e.timeStamp };
+    const k = Math.min(1, (e.timeStamp - held.t) / 8000);
+    held.t = e.timeStamp;
+    held.x += (x - held.x) * k;
+    held.y += (y - held.y) * k;
+    look.wantX = clamp((held.x - x) / 16, -1);
+    look.wantY = clamp((held.y - y) / 16, -1);
+  };
+  if (matchMedia("(pointer: coarse)").matches && window.DeviceOrientationEvent) {
+    const ask = DeviceOrientationEvent.requestPermission,
+      b = $("#tilt");
+    if (!ask) addEventListener("deviceorientation", tilt);
+    else {
+      // an iPhone only tells after a tap and a yes
+      b.hidden = false;
+      b.addEventListener("click", async () => {
+        const yes = await ask.call(DeviceOrientationEvent).catch(() => "denied");
+        b.hidden = true;
+        if (yes === "granted") addEventListener("deviceorientation", tilt);
+      });
+    }
+  }
+
   // v is the world being drawn: scale s, camera x and y
   const at = (v, near = 0) => {
     // puts the brush on a layer in front of (near > 0) or behind the next screen
     const z = 1 / v.s - near;
     if (z < 0.02) return 0;
-    const s = (1 - near) / z;
-    g.setTransform(s * dpr, 0, 0, s * dpr, (W / 2 - v.x / z) * dpr, (H / 2 - v.y / z) * dpr);
+    const s = (1 - near) / z,
+      n = 1 + near * (near > 0 ? 7 : 2) * Math.min(1, v.s); // what is nearer moves further when you look aside
+    g.setTransform(
+      s * dpr,
+      0,
+      0,
+      s * dpr,
+      (W / 2 - v.x / z + look.px * n) * dpr,
+      (H / 2 - v.y / z + look.py * n) * dpr,
+    );
     return s;
   };
   const gone = (s) => 1 - ramp(s, 2.6, 6); // layers that come past the camera thin out
@@ -512,7 +584,8 @@
         ].forEach(([d, n, t, c, p]) => {
           const e = 1 - Math.pow(1 - clamp(open * 1.35 - (Math.abs(d) - 1) * 0.3), 4),
             l = lay(d * e);
-          if (e > 0) card(n, t, c, p, l.x * k, h.y, l.w * k, (k * l.w) / 320, l.dim, fade, true);
+          const [ax, ay] = aside(v, -0.45 * Math.abs(d) * e);
+          if (e > 0) card(n, t, c, p, l.x * k + ax, h.y + ay, l.w * k, (k * l.w) / 320, l.dim, fade, true);
         });
         card("bunny", "", "", 0, 0, h.y, 400 * k, k, 0, fade, false);
         g.restore();
@@ -565,7 +638,7 @@
           h = w.hole,
           t = h.w * 0.022;
         at(v);
-        cover(picture("bunny"), 0, 0, w.w, w.h);
+        cover(picture("bunny"), ...aside(v, -0.8), w.w * look.room, w.h * look.room);
         const foot = w.h * (tall ? 0.3 : 0.345),
           fx = h.x;
         g.save();
@@ -599,7 +672,7 @@
           t = h.w * 0.02;
         at(v);
         const shot = talking && steady(talk.v) ? talk.v : bridgeFrame();
-        if (shot) cover(shot, 0, 0, w.w, w.h);
+        if (shot) cover(shot, ...aside(v, -0.8), w.w * look.room, w.h * look.room);
         else box(0, 0, w.w, w.h, "#1a1f18");
         at(v);
         g.strokeStyle = "#101011";
@@ -759,28 +832,40 @@
           from = worlds[5].at - 1,
           t = 1 - Math.pow(1 - clamp((u - from) / (worlds[6].at + 0.35 - from)), 1.7);
         at(v);
+        this.fly = [];
         if (!a || t <= 0) return box(0, 0, w.w, w.h, "#070708");
         cover(live, 0, 0, w.w, w.h);
+        if (lifted(u)) box(w.hole.x, w.hole.y, w.hole.w, w.hole.h, "#070708"); // its place, still empty
         if (t >= 1) return;
-        const film = live;
-        const ch = b,
-          cwid = Math.min(a, (b * 16) / 9),
-          ox = (a - cwid) / 2,
-          fly = [];
         for (const p of tiles) {
           const e = clamp((t - p.t) / 0.22);
           if (e >= 1) continue;
           box(p.x, p.y, p.q, p.q, "#070708");
           edge(p.x, p.y, p.q - 1, p.q - 1, "rgba(232,232,227,.07)");
-          if (e > 0) fly.push([p, e]);
+          if (e > 0) {
+            const o = Math.pow(1 - e, 3);
+            this.fly.push({ p, e, o, z: o * (0.5 + 1.4 * Math.abs(p.r)) }); // z: how far in front of the screen
+          }
         }
-        for (const [p, e] of fly) {
-          const o = Math.pow(1 - e, 3),
-            q = p.q * (1 + o * 2.6),
-            x = p.x * (1 + o * 1.7) + p.r * o * p.q * 5,
-            y = p.y * (1 + o * 1.7) - p.r * o * p.q * 3;
-          g.globalAlpha = Math.min(1, e * 4);
-          g.drawImage(film, ox + p.u * cwid, p.v * ch, cwid / 16, ch / 9, x - q / 2, y - q / 2, q, q);
+        this.fly.sort((a, b) => a.z - b.z);
+      },
+      // The pieces on their way are in the room, in front of the television, and the nearest is drawn last.
+      over(v) {
+        if (!this.fly?.length) return;
+        const film = picture("sintel"),
+          [a, b] = size(film),
+          wide = Math.min(a, (b * 16) / 9),
+          left = (a - wide) / 2;
+        at(v);
+        for (const { p, e, o, z } of this.fly) {
+          const q = p.q * (1 + z * 2.4),
+            [ax, ay] = aside(v, z * 11),
+            x = p.x * (1 + o * 1.3) + p.r * o * p.q * 5 + ax,
+            y = p.y * (1 + o * 1.3) - p.r * o * p.q * 3 + ay;
+          g.globalAlpha = Math.min(1, e * 7) * Math.min(1, z * 8);
+          g.drawImage(shade, x - q * 0.75, y - q * 0.67, q * 1.5, q * 1.5);
+          g.globalAlpha = Math.min(1, e * 7);
+          g.drawImage(film, left + p.u * wide, p.v * b, wide / 16, b / 9, x - q / 2, y - q / 2, q, q);
         }
         g.globalAlpha = 1;
       },
@@ -808,8 +893,8 @@
         at(v);
         edge(h.x, h.y, h.w + 2, h.h + 2, "rgba(232,232,227,.3)", 2);
       },
-      near(v) {
-        const s = at(v, 0.1);
+      near(v, u) {
+        const s = at(v, 0.1 * (1 - lifted(u))); // flat while the folder floats, or you could look in behind its doors
         if (!s) return;
         const w = worlds[7],
           o = ramp(v.s, 0.62, 1.75),
@@ -869,23 +954,43 @@
     },
   };
 
+  // The soft shadow of a square, painted once.
+  const shade = canvas(96, 96);
+  {
+    const x = shade.getContext("2d");
+    x.shadowColor = "rgba(0,0,0,.75)";
+    x.shadowBlur = 14;
+    x.shadowOffsetX = 200;
+    x.fillRect(-200 + 17, 17, 62, 62);
+  }
+  // The locked folder floats in front of the television and drops into its place as you come close.
+  const lifted = (u) =>
+    ramp(u, worlds[5].at - 0.9, worlds[5].at - 0.1) * (1 - ramp(u, worlds[6].at - 0.45, worlds[7].at - 0.4));
+
   // Draws world i and, inside its hole, all the others, until they are too small to see.
-  const nest = (i, v, u) => {
+  const nest = (i, v, u, inside = false) => {
     const w = worlds[i],
       h = w.hole;
     let covers = false,
+      lift = 0,
       px = 0;
     if (h) {
-      const x = W / 2 + (h.x - v.x) * v.s,
-        y = H / 2 + (h.y - v.y) * v.s,
+      const x = W / 2 + (h.x - v.x) * v.s + look.px,
+        y = H / 2 + (h.y - v.y) * v.s + look.py,
         a = (h.w * v.s) / 2,
         b = (h.h * v.s) / 2;
       px = a * 2;
       covers = x - a <= 0 && x + a >= W && y - b <= 0 && y + b >= H;
+      w.full = covers;
+      if (i === 6) lift = lifted(u);
       w.seen = [x - a, y - b, a * 2, b * 2];
     }
     if (!covers) draw[i].far(v, u);
-    if (h && px > 2) {
+    // what floats in front of the television is drawn by the room, outside the edge of the screen
+    if (i === 6 && !covers) {
+      if (inside) return drawn.add(i);
+      float(v, u, lift);
+    } else if (h && px > 2) {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const next = { s: v.s * w.k, x: (v.x - h.x) / w.k, y: (v.y - h.y) / w.k };
       if (i === 0)
@@ -897,7 +1002,7 @@
         g.clip();
         g.globalAlpha = 1;
         const seen = i === 1 ? draw[1].pass(v, u) : 1;
-        if (seen > 0) nest(i + 1, next, u);
+        if (seen > 0) nest(i + 1, next, u, true);
         if (seen < 1) {
           g.setTransform(dpr, 0, 0, dpr, 0, 0);
           g.globalAlpha = 1 - seen;
@@ -906,10 +1011,42 @@
           g.globalAlpha = 1;
         }
         g.restore();
+        if (i === 5 && !worlds[6].full) float(next, u, lifted(u));
       }
     }
     if (!covers) draw[i].near?.(v, u);
     drawn.add(i);
+  };
+  const float = (v, u, lift) => {
+    const w = worlds[6],
+      h = w.hole,
+      big = 1 + 0.18 * lift,
+      n = 4 * lift * Math.min(1, v.s),
+      q = w.h / 9,
+      x = W / 2 + (h.x + lift * q * (tall ? 2 : 3.2) - v.x) * v.s + look.px * (1 + n),
+      y = H / 2 + (h.y - lift * q * (tall ? 2.2 : 0.5) - v.y) * v.s + look.py * (1 + n),
+      a = h.w * v.s * big,
+      b = h.h * v.s * big;
+    draw[6].over(v, u);
+    if (a <= 2) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (lift) {
+      g.globalAlpha = lift;
+      g.drawImage(shade, x - a * 0.75, y - b * 0.69, a * 1.5, b * 1.5);
+      g.globalAlpha = 1;
+    }
+    g.save();
+    g.beginPath();
+    g.rect(x - a / 2, y - b / 2, a, b);
+    g.clip();
+    // the camera of the next world, so that its middle lands on x, y
+    const s = v.s * w.k * big;
+    nest(7, { s, x: (W / 2 + look.px - x) / s, y: (H / 2 + look.py - y) / s }, u, true);
+    g.restore();
+    if (lift) {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      edge(x, y, a, b, `rgba(232,232,227,${0.3 * lift})`);
+    }
   };
   let drawn = new Set();
 
@@ -969,7 +1106,7 @@
         gl.viewport(0, 0, logo.width, logo.height);
         gl.uniform1f(U.angle, (now / 6000) * TAU);
         gl.uniform1f(U.roll, roll);
-        gl.uniform1f(U.sway, Math.sin(now / 3100) * 0.3);
+        gl.uniform1f(U.sway, Math.sin(now / 3100) * 0.3 + look.x * 0.25);
         gl.uniform1f(U.alpha, alpha);
         gl.uniform1f(U.size, s * fine);
         gl.uniform2f(U.mid, x * fine, (H - y) * fine);
@@ -1087,12 +1224,13 @@
       clips.sintel.v.currentTime * 7 +
       talk.v.currentTime * 13;
     const cam = camera(u),
-      moved = u !== lastU || dirty;
-    if (moved || f !== shown) {
+      moved = u !== lastU || dirty,
+      leant = lean(dt);
+    if (moved || leant || f !== shown) {
       shown = f;
       drawn.clear();
       let i = cam.i,
-        v = { s: Math.exp(u - worlds[i].at), x: cam.x, y: cam.y };
+        v = { s: Math.exp(u - worlds[i].at) * look.room, x: cam.x, y: cam.y };
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.globalAlpha = 1;
       g.fillStyle = BG;
@@ -1114,9 +1252,9 @@
       if (a > 0) {
         logo.style.visibility = "visible";
         spin(
-          W / 2 + (P[0] * off - c0.x) / z,
-          H / 2 + (P[1] * off - c0.y) / z,
-          logoSize * s,
+          W / 2 + ((P[0] * off - c0.x) / z) * look.room + look.px * 1.6,
+          H / 2 + ((P[1] * off - c0.y) / z) * look.room + look.py * 1.6,
+          logoSize * s * look.room,
           a,
           clamp(u, 0, 2) * 0.55,
           now,

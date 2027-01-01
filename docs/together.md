@@ -32,7 +32,7 @@ The host's player leads. When the host pauses or skips, everyone does. If the ho
 
 On the same Wi-Fi the computers talk directly. Over the internet they find each other through a public mailbox and then connect directly. The mailbox only ever sees scrambled data. Some strict networks, like offices and hotels, block direct connections, and then joining fails.
 
-Chat and video are encrypted between the people in the party.
+Chat and video are encrypted between the people in the party, with a new [post-quantum key](privacy.md#how-the-encryption-works) every time.
 
 ## Your name and picture
 

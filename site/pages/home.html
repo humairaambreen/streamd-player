@@ -9,17 +9,18 @@
         <p>streamd is a free, open source player for Windows, macOS and Linux. It dubs films into 12 languages in the actors' own voices, entirely on your own computer.</p>
         <div class="actions">{{button}}<a class="button quiet" href="/how-dubbing-works">How dubbing works</a></div>
         <p class="hint">Scroll to go through the screen</p>
+        <button type="button" class="tilt" id="tilt" hidden>Tilt your phone to look around</button>
       </header>
       <section class="cap">
         <h2>Pick up where you stopped</h2>
         <p>Every film keeps its place. Big Buck Bunny is waiting at 0:31.</p>
-        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <p class="more"><a href="/docs/playing#the-home-screen">The home screen</a></p>
         <figure><img loading="lazy" src="images/home.webp" width="1920" height="1179" alt="The streamd home screen, with Big Buck Bunny between Sintel and Cosmos Laundromat"></figure>
       </section>
       <section class="cap">
         <h2>Files, links and torrents</h2>
         <p>They all open in the same player, on Windows, macOS and Linux.</p>
-        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <p class="more"><a href="/docs/playing#what-it-plays">Everything it plays</a></p>
         <figure><img loading="lazy" src="images/player.webp" width="1920" height="1179" alt="Sintel playing in streamd"></figure>
       </section>
       <section class="cap" id="dub">
@@ -29,37 +30,38 @@
           <div><dt>Hindi</dt><dd lang="hi">क्यों नहीं मान लेता कि मेरी रोबोटिक हाथ से तू डर रहा है?</dd></div>
         </dl>
         <div class="hear"><button type="button" data-hear="film" aria-pressed="false">Hear the film</button><button type="button" data-hear="hindi" aria-pressed="false">Hear the Hindi</button></div>
-        <p class="credit">Made on a 2020 MacBook Air with M1 and 8 GB, nothing edited afterwards. Films by Blender Foundation, CC BY</p>
+        <p class="credit">Made on a 2020 MacBook Air with M1 and 8 GB, nothing edited afterwards</p>
+        <p class="more"><a href="/how-dubbing-works">How dubbing works</a></p>
         <figure><img loading="lazy" src="images/dub.webp" width="1920" height="1179" alt="The dubbing screen in streamd"></figure>
       </section>
       <section class="cap">
         <h2>Watch together</h2>
-        <p>Start a party and everyone sees the same moment, each on their own screen.</p>
-        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <p>Everyone sees the same moment, each on their own screen. The picture and the chat are protected with post-quantum encryption.</p>
+        <p class="more"><a href="/docs/together">How parties work</a></p>
         <figure><img loading="lazy" src="media/cosmos.webp?2" width="1200" height="502" alt="Cosmos Laundromat, a sheep against a low sun"></figure>
       </section>
       <section class="cap">
         <h2>Cast it to the TV</h2>
         <p>Send the film from your laptop to the biggest screen in the room.</p>
-        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <p class="more"><a href="/docs/casting">How casting works</a></p>
         <figure><img loading="lazy" src="media/sintel.webp?2" width="1200" height="512" alt="Sintel lifting a cloth in a sunlit village"></figure>
       </section>
       <section class="cap">
         <h2>Open a torrent like a film</h2>
         <p>The pieces come in, you watch. Save films offline for when there is no connection.</p>
-        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <p class="more"><a href="/docs/playing#save-offline">Saving offline</a></p>
         <figure><img loading="lazy" src="media/bunny.webp?2" width="1200" height="676" alt="Big Buck Bunny standing in a meadow"></figure>
       </section>
       <section class="cap">
         <h2>Lock a folder</h2>
-        <p>Locked folders are encrypted. Open one and your films are there, and only then.</p>
-        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <p>Your films are sealed with post-quantum encryption, ML-KEM-768, made to hold up against quantum computers too.</p>
+        <p class="more"><a href="/docs/privacy#how-the-encryption-works">How the encryption works</a></p>
         <figure><img loading="lazy" src="images/new-locked-folder.webp" width="1920" height="1179" alt="Making a locked folder in streamd"></figure>
       </section>
       <section class="cap">
         <h2>All of it in one player</h2>
         <p>Free and open source. Now back out, past everything you came through.</p>
-        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <p class="more"><a href="#compare">Next to VLC, mpv and PotPlayer</a></p>
         <figure><img loading="lazy" src="media/steel.webp?2" width="1200" height="500" alt="Tears of Steel, a man at a wall of instruments"></figure>
       </section>
       <section class="end">
@@ -93,13 +95,33 @@
       <p class="lead"><a href="/docs/together">How parties work</a></p></div>
   </section>
 
+  <section class="wrap" id="compare">
+    <h2>Next to the players you know</h2>
+    <p class="lead">What each one does by itself, and what it needs help with.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="streamd compared with VLC, mpv and PotPlayer"><table class="versus">
+      <thead><tr><td></td><th scope="col" class="us">streamd</th><th scope="col">VLC</th><th scope="col">mpv</th><th scope="col">PotPlayer</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Dubs films in the actors' own voices</th><td class="us">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><th scope="row">Watch together</th><td class="us">Yes</td><td>With Syncplay</td><td>With Syncplay</td><td class="no">No</td></tr>
+        <tr><th scope="row">Locked folders, post-quantum encryption</th><td class="us">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><th scope="row">Torrents while they download</th><td class="us">Yes</td><td>With a plugin</td><td>With a script</td><td class="no">No</td></tr>
+        <tr><th scope="row">YouTube links</th><td class="us">Yes</td><td class="no">No</td><td>With yt-dlp</td><td>Yes</td></tr>
+        <tr><th scope="row">Sends films to a Chromecast</th><td class="us">Yes</td><td>Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><th scope="row">Open source</th><td class="us">Yes</td><td>Yes</td><td>Yes</td><td class="no">No</td></tr>
+        <tr><th scope="row">Computers</th><td class="us">Windows, macOS, Linux</td><td>Windows, macOS, Linux</td><td>Windows, macOS, Linux</td><td>Windows</td></tr>
+        <tr><th scope="row">Phone app</th><td class="us">Soon</td><td>Android, iOS</td><td>Android</td><td class="no">No</td></tr>
+      </tbody>
+    </table></div>
+    <p class="credit">Checked in January 2027, with VLC 3.0.23. Something wrong or out of date? <a href="https://github.com/humairaambreen/streamd-player/issues">Tell me</a></p>
+  </section>
+
   <section class="wrap">
     <h2>Also in there</h2>
     <ul class="list">
       <li><h3><a href="/docs/playing">Torrents while they download</a></h3><p>Open a magnet link and start watching. Skip ahead and the download follows.</p></li>
       <li><h3><a href="/docs/casting">Send it to the TV</a></h3><p>Works with Chromecast and most smart TVs. Your computer can receive casts too.</p></li>
       <li><h3><a href="/docs/playing#save-offline">Save for offline</a></h3><p>Keep what you're watching for the train. A save that gets interrupted carries on later.</p></li>
-      <li><h3><a href="/docs/privacy#locked-folders">Locked folders</a></h3><p>Films and photos behind a password, encrypted on your disk and played straight from there.</p></li>
+      <li><h3><a href="/docs/privacy#locked-folders">Locked folders</a></h3><p>Films and photos behind a password, sealed with post-quantum encryption and played straight from there.</p></li>
       <li><h3><a href="/docs/catalogs">Playlists</a></h3><p>Paste an M3U address and it becomes a folder you can search.</p></li>
       <li><h3><a href="/docs/privacy">Nothing to sign up for</a></h3><p>No account, no ads and no tracking.</p></li>
     </ul>

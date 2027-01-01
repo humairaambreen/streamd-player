@@ -76,6 +76,10 @@ p {
   z-index: 50;
   top: 0;
   background: var(--bg);
+  transition: transform 300ms var(--ease);
+}
+.top.away {
+  transform: translateY(-100%);
 }
 .top > div {
   display: flex;
@@ -310,6 +314,36 @@ h2 {
 }
 .needs th {
   width: 180px;
+  color: var(--muted);
+}
+.scroll {
+  margin-top: 40px;
+  overflow-x: auto;
+}
+.versus {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+.versus :is(th, td) {
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+.versus thead :is(th, td) {
+  border-top: 0;
+}
+.versus tbody th {
+  width: 30%;
+  padding-left: 0;
+  color: var(--soft);
+}
+.versus .us {
+  background: var(--raised);
+}
+.versus .no {
   color: var(--muted);
 }
 .list {

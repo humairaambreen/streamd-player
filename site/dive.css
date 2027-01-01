@@ -26,6 +26,23 @@
   line-height: 20px;
   color: var(--muted);
 }
+.tilt {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.tilt[hidden] {
+  display: none;
+}
+.more {
+  font-size: 15px;
+}
 .lines {
   display: grid;
   gap: 10px;

@@ -186,7 +186,8 @@ ${js.length ? '<script>if (!matchMedia("(prefers-reduced-motion: reduce)").match
   <a href="${REPO}/issues">Report a problem</a>
   <a href="${REPO}/blob/main/LICENSE">GPL-3.0</a>
 </footer>
-${js.map((j) => `<script src="/${j}.js" defer></script>\n`).join("")}<script src="/download.js" defer></script>
+${js.map((j) => `<script src="/${j}.js" defer></script>\n`).join("")}<script src="/nav.js" defer></script>
+<script src="/download.js" defer></script>
 </body>
 </html>
 `;
