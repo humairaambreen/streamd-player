@@ -686,7 +686,7 @@ const DATA = {
   const spring = (x) => (x <= 0 ? 0 : Math.sin(x * 13) * Math.exp(-x * 7));
   function frame(p) {
     const t = filmTime(p),
-      F = at(K.get(film), p);
+      F = { ...at(K.get(film), p) }; // a copy: at the ends `at` hands out the pose itself
     let sink = 0;
     HIT.forEach((h, i) => (sink += spring((p - h - FALL) * 1.5) * (i ? 20 : 30)));
     if (p > 14.5) sink *= 1 - seg(p, 14.5, 14.8);

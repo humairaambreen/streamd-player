@@ -8,6 +8,7 @@ const SITE = "https://streamd.pages.dev";
 const REPO = "https://github.com/humairaambreen/streamd-player";
 const RELEASE = `${REPO}/releases/latest/download`;
 export const KEY = "5f0c3a7e9b2d4861a3c7e5d9f1b06284"; // public, see announce.mjs
+const BORN = "2027-01-01"; // the day streamd came out
 const root = new URL("..", import.meta.url).pathname;
 const out = `${root}dist/site/`;
 const read = (path) => readFileSync(`${root}${path}`, "utf8");
@@ -119,6 +120,17 @@ parts.faq = questions
   .map((q) => `<details><summary>${q.name}</summary>${q.html}</details>`)
   .join("");
 
+const person = { "@type": "Person", "@id": `${SITE}/#maker`, name: "Humaira Ambreen", url: "https://github.com/humairaambreen" };
+const maker = {
+  "@type": "Organization",
+  "@id": `${SITE}/#streamd`,
+  name: "streamd",
+  url: `${SITE}/`,
+  logo: `${SITE}/icon-256.png`,
+  description: "Makers of streamd, a free, open source video player that dubs films on your own computer.",
+  founder: { "@id": person["@id"] },
+  sameAs: [REPO],
+};
 const app = {
   "@type": "SoftwareApplication",
   "@id": `${SITE}/#app`,
@@ -134,7 +146,14 @@ const app = {
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  author: { "@type": "Person", name: "Humaira Ambreen", url: "https://github.com/humairaambreen" },
+  author: person,
+  publisher: maker,
+  datePublished: BORN,
+  applicationSubCategory: "Video player",
+  softwareRequirements: "Dubbing needs 8 GB of memory and a 7.2 GB model download",
+  memoryRequirements: "8 GB for dubbing",
+  releaseNotes: `${REPO}/releases/latest`,
+  softwareHelp: { "@type": "CreativeWork", url: `${SITE}/docs/install` },
   sameAs: [REPO],
   screenshot: ["home", "player", "dub", "party-chat"].map((n) => `${SITE}/images/${n}.webp`),
   featureList: [
@@ -168,7 +187,7 @@ ${
   hidden
     ? '<meta name="robots" content="noindex">'
     : `<link rel="canonical" href="${url}">
-<meta name="robots" content="max-image-preview:large">
+<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta property="og:type" content="${path.startsWith("docs/") ? "article" : "website"}">
 <meta property="og:site_name" content="streamd">
 <meta property="og:title" content="${escape(title)}">
@@ -211,8 +230,13 @@ ${js.map((j) => `<script src="/${j}.js" defer></script>\n`).join("")}<script src
 `;
 };
 const write = (path, text) => writeFileSync(`${out}${path}`, text);
-const fill = (name) => read(`site/pages/${name}.html`).replace(/\{\{(\w+)\}\}/g, (_, key) => parts[key]);
+const fill = (name) => read(`site/pages/${name}.html`).replace(/\{\{(\w+)\}\}/g, (_, key) => (key === "updated" ? updated(`site/pages/${name}.html`) : parts[key]));
 // The day a file last changed, for search engines
+const updated = (path) => {
+  const day = changed(path);
+  const words = new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return `<p class="credit">Updated <time datetime="${day}">${words}</time></p>`;
+};
 const today = new Date().toISOString().slice(0, 10);
 const changed = (path) => {
   try {
@@ -242,14 +266,17 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   cpSync(`${root}docs/images`, `${out}images`, { recursive: true });
 
   const extra = {
-    "": [app, { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "streamd", alternateName: ["streamd player", "streamd video player"] }],
+    "": [app, { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "streamd", alternateName: ["streamd player", "streamd video player", "streamd.pages.dev"], publisher: { "@id": maker["@id"] }, inLanguage: "en" }, maker],
     "how-dubbing-works": [
       {
         "@type": "TechArticle",
         headline: "How AI film dubbing works, on your own computer",
         description: pages["how-dubbing-works"].about,
         image: `${SITE}/og/how-dubbing-works.jpg`,
-        author: app.author,
+        author: person,
+        publisher: maker,
+        datePublished: BORN,
+        dateModified: changed("site/pages/dubbing.html"),
         about: { "@id": `${SITE}/#app` },
       },
       {
@@ -257,9 +284,13 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
         name: "A scene from Tears of Steel, dubbed from English into Hindi by streamd",
         description: "30 seconds of Tears of Steel. The page plays it in English and in the Hindi that streamd made from it, in the actors' own voices.",
         thumbnailUrl: `${SITE}/og/how-dubbing-works.jpg`,
-        uploadDate: "2026-12-31T00:00:00Z",
+        uploadDate: `${BORN}T00:00:00Z`,
         duration: "PT30S",
         contentUrl: `${SITE}/media/scene.h264.mp4`,
+        creator: person,
+        license: "https://creativecommons.org/licenses/by/3.0/",
+        creditText: "Tears of Steel, (CC) Blender Foundation",
+        isFamilyFriendly: true,
       },
       crumbs(["streamd", "/"], ["How dubbing works", "/how-dubbing-works"]),
     ],
@@ -284,8 +315,10 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
         headline: pages.compare.title,
         description: pages.compare.about,
         image: `${SITE}/og/compare.jpg`,
+        datePublished: "2027-01-01",
         dateModified: changed("site/pages/compare.html"),
-        author: app.author,
+        author: person,
+        publisher: maker,
         about: { "@id": `${SITE}/#app` },
       },
       app,
@@ -335,8 +368,19 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
         dateModified: changed(`docs/${slug}.md`),
         description: about,
         image: `${SITE}/og/docs-${slug}.jpg`,
-        author: app.author,
+        author: person,
+        publisher: maker,
+        datePublished: BORN,
         about: { "@id": `${SITE}/#app` },
+      });
+    if (slug === "building")
+      data.push({
+        "@type": "SoftwareSourceCode",
+        name: "streamd",
+        codeRepository: REPO,
+        programmingLanguage: "Rust",
+        license: app.license,
+        targetProduct: { "@type": "SoftwareApplication", name: "streamd", "@id": `${SITE}/#app` },
       });
     write(
       `docs/${slug}.html`,
@@ -348,7 +392,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
         data,
         body: `<div class="docs wrap">
   <aside><nav aria-label="Docs">${list.map((d) => link(d, slug)).join("")}</nav></aside>
-  <main><article>${body}</article>
+  <main><article>${body}${updated(`docs/${slug}.md`)}</article>
     <div class="next"><span>${i ? link(list[i - 1]) : ""}</span><span>${list[i + 1] ? link(list[i + 1]) : ""}</span></div>
   </main>
 </div>`,
@@ -358,9 +402,13 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
 
   // ---- For search engines and assistants
   const all = [...Object.keys(pages), ...list.map(([slug]) => `docs/${slug}`)];
+  const pictures = (p) =>
+    [...new Set([...readFileSync(`${out}${p || "index"}.html`, "utf8").matchAll(/<img[^>]* src="\/?((?:images|media)\/[^"]+)"/g)].map((m) => m[1]))]
+      .map((src) => `<image:image><image:loc>${SITE}/${src}</image:loc></image:image>`)
+      .join("");
   write(
     "sitemap.xml",
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${all.map((p) => `<url><loc>${SITE}/${p}</loc><lastmod>${changed(p.startsWith("docs/") ? `${p}.md` : `site/pages/${pages[p].file}.html`)}</lastmod></url>`).join("\n")}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${all.map((p) => `<url><loc>${SITE}/${p}</loc><lastmod>${changed(p.startsWith("docs/") ? `${p}.md` : `site/pages/${pages[p].file}.html`)}</lastmod>${pictures(p)}</url>`).join("\n")}\n</urlset>\n`,
   );
   write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   write("_redirects", "/docs /docs/install 302\n/faq /docs/faq 301\n/windows /download 302\n/mac /download 302\n/linux /download 302\n");
