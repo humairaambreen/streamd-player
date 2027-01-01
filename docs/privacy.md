@@ -11,7 +11,9 @@ streamd has no account, no ads and no tracking. It doesn't report anything about
 
 ## Locked folders
 
-Choose **New locked folder** on the home screen, give it a password and put files in it. They're encrypted, and videos play straight from the encrypted copy without a plain one being written to disk. If you forget the password, the files are gone. Nobody can reset it.
+Go to the first card on the home screen and choose **New locked folder**. Give it a name and a password, then drop files into it. They're encrypted, and videos play straight from the encrypted copy without a plain one being written to disk. If you forget the password, the files are gone. Nobody can reset it.
+
+![The New locked folder window, with a name and a password](images/new-locked-folder.webp)
 
 The folder's own name isn't hidden, so you can tell your folders apart.
 
@@ -22,6 +24,8 @@ A locked folder can be saved as a single `.streamd` file and sent to someone. Th
 ## Locking the whole app
 
 In **Settings, Privacy** you can set a passphrase for opening streamd and encrypt everything it stores. While a finished dub is playing, its sound is briefly on disk unencrypted, because the player has to read it. On a Mac you can unlock with Touch ID, on Windows with Windows Hello.
+
+![The Privacy page in settings](images/settings-privacy.webp)
 
 ## The details
 

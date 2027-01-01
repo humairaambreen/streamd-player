@@ -1,60 +1,314 @@
-// Makes the website in dist/site: the front page as it is, and one page for each file in docs/.
+// Makes the website in dist/site: the pages in site/pages, and one page for each file in docs/.
 // Run with: cd site && npm install && npm run build
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { marked } from "marked";
 
-const pages = [
-  ["install", "Install"],
-  ["playing", "Playing things"],
-  ["dubbing", "Dubbing"],
-  ["together", "Watch together"],
-  ["casting", "Casting"],
-  ["catalogs", "Playlists and catalogs"],
-  ["privacy", "Privacy and locked folders"],
-  ["updates", "Updates"],
-  ["troubleshooting", "When something's wrong"],
-  ["building", "Building it yourself"],
-];
+const SITE = "https://streamd.pages.dev";
+const REPO = "https://github.com/humairaambreen/streamd-player";
+const RELEASE = `${REPO}/releases/latest/download`;
 const root = new URL("..", import.meta.url).pathname;
 const out = `${root}dist/site/`;
-rmSync(out, { recursive: true, force: true });
-mkdirSync(`${out}docs`, { recursive: true });
-cpSync(`${root}site`, out, { recursive: true, filter: (f) => !/(build\.mjs|package.*\.json|node_modules)/.test(f) });
-cpSync(`${root}docs/images`, `${out}images`, { recursive: true });
+const read = (path) => readFileSync(`${root}${path}`, "utf8");
+const version = read("Cargo.toml").match(/^version = "(.+)"/m)[1];
+const icons = JSON.parse(read("site/icons.json"));
 
-for (const [i, [slug, title]] of pages.entries()) {
-  const body = marked
-    .parse(readFileSync(`${root}docs/${slug}.md`, "utf8"))
-    .replace(/href="([a-z]+)\.md"/g, 'href="$1.html"')
-    .replaceAll('src="images/', 'src="../images/');
-  const link = ([s, t]) => `<a href="${s}.html"${s === slug ? ' aria-current="page"' : ""}>${t}</a>`;
-  const before = pages[i - 1], after = pages[i + 1];
-  writeFileSync(`${out}docs/${slug}.html`, `<!doctype html>
+// title, description and the line on the share picture
+export const pages = {
+  "": {
+    file: "home",
+    title: "streamd: a free media player that dubs films into your language",
+    about:
+      "A free, open source media player for Windows, macOS and Linux. It plays files, links and torrents, and dubs films into 12 languages in the actors' own voices, on your computer.",
+    share: "Hear any film in your language",
+    css: ["dive", "app"],
+    js: ["dive", "app"],
+  },
+  "how-dubbing-works": {
+    file: "dubbing",
+    title: "How AI film dubbing works, on your own computer | streamd",
+    about:
+      "Scroll a real film scene apart and watch streamd dub it from English into Hindi in the actor's own voice, step by step. Made on a 2020 MacBook Air.",
+    share: "A film scene, taken apart",
+    css: ["apart"],
+    js: ["apart"],
+  },
+  download: {
+    file: "download",
+    title: "Download streamd for Windows, macOS and Linux",
+    about: "Download streamd, the free media player that dubs films offline. For Windows 10 and 11, Macs with Apple silicon, and Linux.",
+    share: "Download streamd",
+  },
+};
+export const docs = {
+  install: ["Install", "How to install streamd on Windows, macOS and Linux, and what to click when your computer warns you."],
+  playing: [
+    "Playing things",
+    "Play files, links, playlists and torrents in streamd. Every key, subtitles, saving offline, and a picture of every menu.",
+  ],
+  dubbing: [
+    "Dubbing",
+    "Dub a film into Hindi, Spanish, French and nine other languages offline with streamd. What it needs and how long it takes.",
+  ],
+  together: [
+    "Watch together",
+    "Watch a film in step with a friend, with chat and without accounts. How to start and join a party in streamd.",
+  ],
+  casting: [
+    "Casting",
+    "Send a video or your whole screen from streamd to a Chromecast or smart TV, or let other devices cast to your computer.",
+  ],
+  catalogs: ["Playlists and catalogs", "Add M3U playlists and your own catalogs of films to streamd."],
+  privacy: ["Privacy and locked folders", "What streamd connects to, how locked folders are encrypted, and how to lock the whole app."],
+  updates: ["Updates", "How streamd updates itself, and what to do when it can't."],
+  faq: ["Questions", "Is streamd free, does it upload your films, will it run on your computer? Short answers."],
+  troubleshooting: ["When something's wrong", "Fixes for links that won't play, slow dubbing, parties that won't connect and a full disk."],
+  building: ["Building it yourself", "Build streamd from source with Rust and libmpv, and find your way around the code."],
+};
+
+const escape = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const plain = (html) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .trim();
+const icon = (os) => `<svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[os]}"/></svg>`;
+const systems = [
+  ["windows", "Windows", "Windows 10 or 11, 64-bit", "Download for Windows", "streamd-windows-x64-setup.exe"],
+  ["mac", "macOS", "Apple silicon, macOS 15 or later", "Download for Mac", "streamd-macos-arm64.zip"],
+  ["linux", "Linux", "64-bit, Ubuntu 24.04 or as new", "Download for Linux", "streamd-linux-x64.tar.gz"],
+];
+const parts = {
+  version,
+  release: RELEASE,
+  button: `<a class="button" data-download href="/download">Download streamd</a>`,
+  systems: `<div class="systems">${systems.map(([os, name, needs, label, file]) => `<div data-os="${os}"><h3>${name}</h3><p>${needs}</p><a class="button" href="${RELEASE}/${file}">${icon(os)}${label}</a></div>`).join("")}</div>
+      <small>Windows and macOS warn you the first time, because streamd isn't signed with a paid certificate. <a href="/docs/install">What to click</a></small>`,
+};
+
+// ---- Questions, used on the front page and in the data search engines read
+const questions = read("docs/faq.md")
+  .split("\n## ")
+  .slice(1)
+  .map((q) => {
+    const [name, ...answer] = q.split("\n");
+    return {
+      name,
+      html: marked
+        .parse(answer.join("\n"))
+        .replace(/href="([a-z]+)\.md"/g, 'href="/docs/$1"')
+        .replaceAll(SITE, ""),
+    };
+  });
+parts.faq = questions
+  .slice(0, 6)
+  .map((q) => `<details><summary>${q.name}</summary>${q.html}</details>`)
+  .join("");
+
+const app = {
+  "@type": "SoftwareApplication",
+  "@id": `${SITE}/#app`,
+  name: "streamd",
+  url: `${SITE}/`,
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Windows 10, Windows 11, macOS 15, Linux",
+  softwareVersion: version,
+  description: pages[""].about,
+  downloadUrl: `${SITE}/download`,
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Humaira Ambreen", url: "https://github.com/humairaambreen" },
+  sameAs: [REPO],
+  screenshot: ["home", "player", "dub", "party-chat"].map((n) => `${SITE}/images/${n}.webp`),
+  featureList: [
+    "Dubs films into 12 languages on your own computer",
+    "Keeps each actor's own voice",
+    "Plays files, links, playlists and torrents",
+    "Watch together with chat",
+    "Casts to Chromecast and smart TVs",
+    "Encrypted locked folders",
+    "Saves for offline",
+  ],
+};
+const crumbs = (...path) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: path.map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE}${url}` })),
+});
+
+const page = ({ path, title, about, css = [], js = [], data = [], body, here = "", hidden = false }) => {
+  const url = `${SITE}/${path}`;
+  const share = `/og/${path.replaceAll("/", "-") || "home"}.jpg`;
+  const nav = (href, text, cls = "") =>
+    `<a${cls && ` class="${cls}"`} href="${href}"${here === href ? ' aria-current="page"' : ""}>${text}</a>`;
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}, streamd</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${escape(title)}</title>
+<meta name="description" content="${escape(about)}">
+${
+  hidden
+    ? '<meta name="robots" content="noindex">'
+    : `<link rel="canonical" href="${url}">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="${path.startsWith("docs/") ? "article" : "website"}">
+<meta property="og:site_name" content="streamd">
+<meta property="og:title" content="${escape(title)}">
+<meta property="og:description" content="${escape(about)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}${share}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">`
+}
 <meta name="theme-color" content="#0e0e0f">
-<link rel="icon" href="../favicon.png">
-<link rel="stylesheet" href="../style.css">
-</head>
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-256.png">
+<link rel="preload" href="/inter-thin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">${css.map((c) => `\n<link rel="stylesheet" href="/${c}.css">`).join("")}
+${js.length ? '<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.className = "live";</script>\n' : ""}${data.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": data }).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
 <body>
-<header class="top wrap">
-  <a class="name" href="../"><img src="../favicon.png" width="28" height="28" alt="">streamd</a>
-  <nav>
-    <a href="install.html" aria-current="page">Docs</a>
-    <a class="extra" href="https://github.com/humairaambreen/streamd-player/releases">Releases</a>
-    <a href="https://github.com/humairaambreen/streamd-player">GitHub</a>
-  </nav>
-</header>
-<div class="docs wrap">
-  <aside><nav aria-label="Docs">${pages.map(link).join("")}</nav></aside>
-  <main><article>${body}</article>
-    <div class="next"><span>${before ? link(before) : ""}</span><span>${after ? link(after) : ""}</span></div>
-  </main>
-</div>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="top"><div class="wrap">
+  <a class="name" href="/"><img src="/favicon.png" width="28" height="28" alt="">streamd</a>
+  <nav aria-label="Main">${nav("/how-dubbing-works", "How dubbing works", "extra")}${nav("/docs/install", "Docs")}<a href="${REPO}">GitHub</a>${nav("/download", "Download")}</nav>
+</div></header>
+<div id="content">${body}</div>
+<footer class="wrap">
+  <span>streamd is free software, made by <a href="https://github.com/humairaambreen">Humaira Ambreen</a></span>
+  <a href="/how-dubbing-works">How dubbing works</a>
+  <a href="/docs/faq">Questions</a>
+  <a href="/docs/privacy">Privacy</a>
+  <a href="${REPO}/blob/main/CHANGELOG.md">Changes</a>
+  <a href="${REPO}/issues">Report a problem</a>
+  <a href="${REPO}/blob/main/LICENSE">GPL-3.0</a>
+</footer>
+${js.map((j) => `<script src="/${j}.js" defer></script>\n`).join("")}<script src="/download.js" defer></script>
 </body>
 </html>
-`);
+`;
+};
+const write = (path, text) => writeFileSync(`${out}${path}`, text);
+const fill = (name) => read(`site/pages/${name}.html`).replace(/\{\{(\w+)\}\}/g, (_, key) => parts[key]);
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(`${out}docs`, { recursive: true });
+  cpSync(`${root}site`, out, { recursive: true, filter: (f) => !/(\.mjs|\.json|node_modules|site\/pages.*)$/.test(f) });
+  cpSync(`${root}docs/images`, `${out}images`, { recursive: true });
+
+  const extra = {
+    "": [app, { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "streamd" }],
+    "how-dubbing-works": [
+      {
+        "@type": "TechArticle",
+        headline: "How AI film dubbing works, on your own computer",
+        description: pages["how-dubbing-works"].about,
+        image: `${SITE}/og/how-dubbing-works.jpg`,
+        author: app.author,
+        about: { "@id": `${SITE}/#app` },
+      },
+      crumbs(["streamd", "/"], ["How dubbing works", "/how-dubbing-works"]),
+    ],
+    download: [app, crumbs(["streamd", "/"], ["Download", "/download"])],
+  };
+  for (const [path, p] of Object.entries(pages))
+    write(path ? `${path}.html` : "index.html", page({ ...p, path, here: `/${path}`, data: extra[path], body: fill(p.file) }));
+  write(
+    "404.html",
+    page({ path: "404", title: "Not found | streamd", about: "This page doesn't exist.", hidden: true, body: fill("404") }),
+  );
+
+  const list = Object.entries(docs);
+  const link = ([slug, [name]], here) => `<a href="/docs/${slug}"${slug === here ? ' aria-current="page"' : ""}>${name}</a>`;
+  const size = 'width="1920" height="1179" loading="lazy"';
+  for (const [i, [slug, [name, about]]] of list.entries()) {
+    const body = marked
+      .parse(read(`docs/${slug}.md`))
+      .replace(/href="([a-z]+)\.md(#[\w-]+)?"/g, 'href="/docs/$1$2"')
+      .replace('$2"', '"')
+      .replaceAll(`href="${SITE}/`, 'href="/')
+      .replaceAll('src="images/', `${size} src="/images/`)
+      .replace(
+        /<h2>(.*?)<\/h2>/g,
+        (_, t) =>
+          `<h2 id="${plain(t)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "")}">${t}</h2>`,
+      );
+    const data = [crumbs(["streamd", "/"], ["Docs", "/docs/install"], [name, `/docs/${slug}`])];
+    if (slug === "faq")
+      data.push({
+        "@type": "FAQPage",
+        mainEntity: questions.map((q) => ({
+          "@type": "Question",
+          name: q.name,
+          acceptedAnswer: { "@type": "Answer", text: plain(q.html) },
+        })),
+      });
+    else
+      data.push({
+        "@type": "TechArticle",
+        headline: name,
+        description: about,
+        image: `${SITE}/og/docs-${slug}.jpg`,
+        author: app.author,
+        about: { "@id": `${SITE}/#app` },
+      });
+    write(
+      `docs/${slug}.html`,
+      page({
+        path: `docs/${slug}`,
+        title: `${name} | streamd docs`,
+        about,
+        here: "/docs/install",
+        data,
+        body: `<div class="docs wrap">
+  <aside><nav aria-label="Docs">${list.map((d) => link(d, slug)).join("")}</nav></aside>
+  <main><article>${body}</article>
+    <div class="next"><span>${i ? link(list[i - 1]) : ""}</span><span>${list[i + 1] ? link(list[i + 1]) : ""}</span></div>
+  </main>
+</div>`,
+      }),
+    );
+  }
+
+  // ---- For search engines and assistants
+  const all = [...Object.keys(pages), ...list.map(([slug]) => `docs/${slug}`)];
+  write(
+    "sitemap.xml",
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${all.map((p) => `<url><loc>${SITE}/${p}</loc></url>`).join("\n")}\n</urlset>\n`,
+  );
+  write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  write("_redirects", "/docs /docs/install 302\n/faq /docs/faq 301\n/windows /download 302\n/mac /download 302\n/linux /download 302\n");
+  write(
+    "_headers",
+    "/media/*\n  Cache-Control: public, max-age=604800\n/films/*\n  Cache-Control: public, max-age=604800\n/images/*\n  Cache-Control: public, max-age=86400\n/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n",
+  );
+  write(
+    "llms.txt",
+    `# streamd\n\n> ${pages[""].about}\n\nCurrent version: ${version}. Licence: GPL-3.0. Price: free. Source: ${REPO}\n\n## Pages\n\n${Object.entries(
+      pages,
+    )
+      .map(([p, v]) => `- [${v.share}](${SITE}/${p}): ${v.about}`)
+      .join(
+        "\n",
+      )}\n\n## Docs\n\n${list.map(([s, [n, a]]) => `- [${n}](${SITE}/docs/${s}): ${a}`).join("\n")}\n\n## Full text\n\n- [Everything in one file](${SITE}/llms-full.txt)\n`,
+  );
+  write(
+    "llms-full.txt",
+    list
+      .map(([slug]) =>
+        read(`docs/${slug}.md`)
+          .replace(/^\s*!\[.*?\]\(.*?\)\n/gm, "")
+          .replace(/\]\(([a-z]+)\.md\)/g, `](${SITE}/docs/$1)`),
+      )
+      .join("\n\n"),
+  );
+  for (const p of all)
+    if (!existsSync(`${out}og/${p.replaceAll("/", "-") || "home"}.jpg`)) console.warn(`no share picture for /${p}, run: npm run share`);
 }

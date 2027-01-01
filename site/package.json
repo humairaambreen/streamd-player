@@ -1,1 +1,12 @@
-{ "private": true, "type": "module", "scripts": { "build": "node build.mjs" }, "dependencies": { "marked": "15.0.12" } }
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "share": "node share.mjs",
+    "deploy": "npm run build && cd ../dist && npx --yes wrangler pages deploy site --project-name streamd --branch main --commit-dirty=true --force"
+  },
+  "dependencies": {
+    "marked": "15.0.12"
+  }
+}

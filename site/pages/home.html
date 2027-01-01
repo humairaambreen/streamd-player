@@ -1,0 +1,111 @@
+<div id="track">
+  <div class="stage">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <canvas id="logo" aria-hidden="true"></canvas>
+    <div class="words">
+      <header class="hero">
+        <img class="mark" src="orbit.webp" width="700" height="700" alt="The streamd logo, a folded ribbon">
+        <h1>Hear any film in your language</h1>
+        <p>streamd is a free, open source player for Windows, macOS and Linux. It dubs films into 12 languages in the actors' own voices, entirely on your own computer.</p>
+        <div class="actions">{{button}}<a class="button quiet" href="/how-dubbing-works">How dubbing works</a></div>
+        <p class="hint">Scroll to go through the screen</p>
+      </header>
+      <section class="cap">
+        <h2>Pick up where you stopped</h2>
+        <p>Every film keeps its place. Big Buck Bunny is waiting at 0:31.</p>
+        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <figure><img loading="lazy" src="images/home.webp" width="1920" height="1179" alt="The streamd home screen, with Big Buck Bunny between Sintel and Cosmos Laundromat"></figure>
+      </section>
+      <section class="cap">
+        <h2>Files, links and torrents</h2>
+        <p>They all open in the same player, on Windows, macOS and Linux.</p>
+        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <figure><img loading="lazy" src="images/player.webp" width="1920" height="1179" alt="Sintel playing in streamd"></figure>
+      </section>
+      <section class="cap" id="dub">
+        <h2>Dubbed in the actor's own voice</h2>
+        <dl class="lines">
+          <div><dt>Film</dt><dd>Why don't you just admit that you're freaked out by my robot hand?</dd></div>
+          <div><dt>Hindi</dt><dd lang="hi">क्यों नहीं मान लेता कि मेरी रोबोटिक हाथ से तू डर रहा है?</dd></div>
+        </dl>
+        <div class="hear"><button type="button" data-hear="film" aria-pressed="false">Hear the film</button><button type="button" data-hear="hindi" aria-pressed="false">Hear the Hindi</button></div>
+        <p class="credit">Made on a 2020 MacBook Air with M1 and 8 GB, nothing edited afterwards. Films by Blender Foundation, CC BY</p>
+        <figure><img loading="lazy" src="images/dub.webp" width="1920" height="1179" alt="The dubbing screen in streamd"></figure>
+      </section>
+      <section class="cap">
+        <h2>Watch together</h2>
+        <p>Start a party and everyone sees the same moment, each on their own screen.</p>
+        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <figure><img loading="lazy" src="media/cosmos.webp" width="1200" height="502" alt="Cosmos Laundromat, a sheep against a low sun"></figure>
+      </section>
+      <section class="cap">
+        <h2>Cast it to the TV</h2>
+        <p>Send the film from your laptop to the biggest screen in the room.</p>
+        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <figure><img loading="lazy" src="media/sintel.webp" width="1200" height="512" alt="Sintel, two people by a fire in a hut"></figure>
+      </section>
+      <section class="cap">
+        <h2>Open a torrent like a film</h2>
+        <p>The pieces come in, you watch. Save films offline for when there is no connection.</p>
+        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <figure><img loading="lazy" src="media/bunny.webp" width="1200" height="676" alt="Big Buck Bunny standing in a meadow"></figure>
+      </section>
+      <section class="cap">
+        <h2>Lock a folder</h2>
+        <p>Locked folders are encrypted. Open one and your films are there, and only then.</p>
+        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <figure><img loading="lazy" src="images/new-locked-folder.webp" width="1920" height="1179" alt="Making a locked folder in streamd"></figure>
+      </section>
+      <section class="cap">
+        <h2>All of it in one player</h2>
+        <p>Free and open source. Now back out, past everything you came through.</p>
+        <p class="credit">Films by Blender Foundation, CC BY</p>
+        <figure><img loading="lazy" src="media/steel.webp" width="1200" height="500" alt="Tears of Steel, a man at a wall of instruments"></figure>
+      </section>
+      <section class="end">
+        <h2>Bring a film of your own</h2>
+        <p>streamd is free and open source, for Windows, macOS and Linux.</p>
+        {{button}}
+      </section>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="wrap" id="try">
+    <h2>This is the app, go on and swipe it</h2>
+    <p class="lead">Swipe or drag the films, click one to play it, or drop in a file of your own. It stays in your browser.</p>
+    <div data-app tabindex="0" role="region" aria-label="streamd's home screen. Use the arrow keys to move between films and Enter to open one"><div class="window-bar"><i></i><i></i><i></i><span>streamd</span></div><div class="window-body"><div class="stage-view"></div></div></div>
+    <p class="credit">Big Buck Bunny, Sintel, Cosmos Laundromat and Tears of Steel, (CC) <a href="https://studio.blender.org/films/">Blender Foundation</a></p>
+  </section>
+
+  <section class="wrap pair">
+    <div><h2>An old laptop can do this</h2>
+      <p class="lead">Every dub on this site was made on a 2020 MacBook Air, the first one with M1, with 8 GB of memory. It's slow there, but it works. If that laptop can do it, yours can probably do it faster.</p>
+      <p class="lead"><a href="/how-dubbing-works">Take a dubbed scene apart</a></p></div>
+    <img src="images/dub.webp" width="1920" height="1179" loading="lazy" alt="Choosing Hindi in streamd's dubbing menu, over a scene from Sintel">
+  </section>
+
+  <section class="wrap pair flip">
+    <img src="images/party-chat.webp" width="1920" height="1179" loading="lazy" alt="Two people watching Sintel together in streamd, with the chat open">
+    <div><h2>Watch it with someone far away</h2>
+      <p class="lead">Start a party and send a friend the ID. When you pause, they pause. Nobody makes an account.</p>
+      <p class="lead"><a href="/docs/together">How parties work</a></p></div>
+  </section>
+
+  <section class="wrap">
+    <h2>Also in there</h2>
+    <ul class="list">
+      <li><h3><a href="/docs/playing">Torrents while they download</a></h3><p>Open a magnet link and start watching. Skip ahead and the download follows.</p></li>
+      <li><h3><a href="/docs/casting">Send it to the TV</a></h3><p>Works with Chromecast and most smart TVs. Your computer can receive casts too.</p></li>
+      <li><h3><a href="/docs/playing#save-offline">Save for offline</a></h3><p>Keep what you're watching for the train. A save that gets interrupted carries on later.</p></li>
+      <li><h3><a href="/docs/privacy#locked-folders">Locked folders</a></h3><p>Films and photos behind a password, encrypted on your disk and played straight from there.</p></li>
+      <li><h3><a href="/docs/catalogs">Playlists</a></h3><p>Paste an M3U address and it becomes a folder you can search.</p></li>
+      <li><h3><a href="/docs/privacy">Nothing to sign up for</a></h3><p>No account, no ads and no tracking.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap"><h2>Questions</h2><div class="faq">{{faq}}</div><p class="lead"><a href="/docs/faq">All questions</a></p></section>
+
+  <section class="wrap" id="get"><div class="get"><h2>Get streamd</h2>{{systems}}</div></section>
+</main>

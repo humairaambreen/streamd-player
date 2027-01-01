@@ -11,7 +11,7 @@
 
 Paste a link, drop a file or open a torrent, and it plays. If the film isn't in your language, streamd can dub it. It keeps the actors' own voices, the music and the effects, and nothing gets uploaded anywhere.
 
-You can [listen to a scene](https://streamd.pages.dev/#film) in English and in the Hindi streamd made from it.
+You can [take a scene apart](https://streamd.pages.dev/how-dubbing-works) and hear it in English and in the Hindi streamd made from it. That dub came from a 2020 MacBook Air with M1 and 8 GB, so your computer can probably do it faster.
 
 ## Get it
 
@@ -39,6 +39,20 @@ After that it tells you when there's a new version and updates itself if you say
 ![Choosing Hindi in the dubbing menu](docs/images/dub.webp)
 
 Dubbing is the heavy part. It downloads 7.2 GB of models once, wants 8 GB of memory at the very least, and is slow without a good graphics card. It uses whichever card you have: NVIDIA, AMD, Intel or Apple.
+
+## Every screen
+
+| | | |
+| --- | --- | --- |
+| ![Home](docs/images/home.webp)<br>Home | ![Home as a grid](docs/images/home-grid.webp)<br>Home as a grid | ![Searching](docs/images/search.webp)<br>Searching |
+| ![Opening something](docs/images/add.webp)<br>Opening something | ![Link options](docs/images/add-options.webp)<br>Link options | ![Adding a torrent](docs/images/add-torrent.webp)<br>Adding a torrent |
+| ![A folder](docs/images/folder.webp)<br>A folder | ![A new locked folder](docs/images/new-locked-folder.webp)<br>A new locked folder | ![A film's menu](docs/images/card-menu.webp)<br>A film's menu |
+| ![Audio and dubbing](docs/images/menu-audio.webp)<br>Audio and dubbing | ![Subtitles](docs/images/menu-subtitles.webp)<br>Subtitles | ![Video](docs/images/menu-video.webp)<br>Video |
+| ![Starting a party](docs/images/party-start.webp)<br>Starting a party | ![The party ID](docs/images/party-ready.webp)<br>The party ID | ![Joining a party](docs/images/party-join.webp)<br>Joining a party |
+| ![Watching together](docs/images/party-chat.webp)<br>Watching together | ![In a party](docs/images/party-guest.webp)<br>In a party | ![The home menu](docs/images/home-menu.webp)<br>The home menu |
+| ![Personalisation](docs/images/settings-personalisation.webp)<br>Personalisation | ![Profile](docs/images/settings-profile.webp)<br>Profile | ![Casting](docs/images/settings-casting.webp)<br>Casting |
+| ![Watch Together](docs/images/settings-together.webp)<br>Watch Together | ![AI Features](docs/images/settings-ai.webp)<br>AI Features | ![AI, advanced](docs/images/settings-ai-advanced.webp)<br>AI, advanced |
+| ![Storage](docs/images/settings-storage.webp)<br>Storage | ![Privacy](docs/images/settings-privacy.webp)<br>Privacy | ![About](docs/images/settings-about.webp)<br>About |
 
 ## Build it
 

@@ -34,6 +34,16 @@ cargo run --release
 | `packaging/` | What turns a build into a release |
 | `site/` | The website. The docs pages are made from `docs/` |
 
+## The website
+
+```sh
+cd site
+npm install
+npm run build     # makes dist/site
+npm run share     # redraws the pictures shown when a link is shared
+npm run deploy    # builds and publishes it to Cloudflare Pages
+```
+
 ## Making a release
 
 1. Change the version in `Cargo.toml` and add a section to `CHANGELOG.md`.

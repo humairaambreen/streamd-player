@@ -12,6 +12,8 @@
 
 **It takes a lot of disk space.** **Settings, Storage** shows what's using it and lets you clear it.
 
+![The Storage page in settings, showing what takes up space](images/settings-storage.webp)
+
 ## Where streamd keeps things
 
 | | |

@@ -1,0 +1,394 @@
+/* The app's window */
+[data-app] {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  outline-offset: 6px;
+}
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px 10px 0 0;
+  background: #262626;
+  color: #77777a;
+  font-size: 13px;
+}
+.window-bar i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #59595b;
+}
+.window-bar span {
+  margin-left: 8px;
+}
+.window-body {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1280 / 754;
+  background: #0e0e0f;
+}
+.stage-view {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.held .stage-view {
+  cursor: grabbing;
+}
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  align-content: center;
+  transform-origin: center;
+  will-change: transform;
+}
+.card.away .shape,
+.card.away .echo {
+  opacity: 0;
+}
+.shape {
+  position: relative;
+  width: 100%;
+  background: #252528;
+  overflow: hidden;
+}
+.shape > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.own .shape > img,
+.own .echo img {
+  display: none;
+}
+.fade {
+  position: absolute;
+  inset: 58% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 82%));
+}
+.card .title,
+.card .clock {
+  position: absolute;
+  bottom: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.card .title {
+  left: 12px;
+}
+.card .clock {
+  right: 12px;
+  opacity: 0.84;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.5px;
+  background: rgb(255 255 255 / 19%);
+}
+.track b {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: left;
+}
+.again,
+.go {
+  opacity: 0;
+  transition: opacity 260ms;
+}
+.again {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font:
+    13px/20px Inter,
+    sans-serif;
+  text-shadow: 0 0 6px rgb(0 0 0 / 60%);
+  pointer-events: none;
+  cursor: pointer;
+}
+.go {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  filter: drop-shadow(0 0 6px rgb(0 0 0 / 45%));
+}
+.front .again,
+.front .go {
+  opacity: 1;
+}
+.front .again {
+  pointer-events: auto;
+}
+.front {
+  cursor: pointer;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  background: #0e0e0f;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+.echo {
+  position: absolute;
+  top: calc(50% + var(--half, 0px));
+  inset-inline: 0;
+}
+.card .echo {
+  position: relative;
+  top: 2px;
+  height: 0;
+}
+.echo img {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  filter: blur(14px);
+  opacity: calc(0.34 * (1 - var(--dim, 0)));
+  transform: scaleY(-1);
+  -webkit-mask: linear-gradient(transparent 56%, #000);
+  mask: linear-gradient(transparent 56%, #000);
+  pointer-events: none;
+}
+.paper .shape {
+  aspect-ratio: 16 / 9;
+  background: #e8e8e3;
+  color: #0e0e0f;
+}
+.paper .bar {
+  position: absolute;
+  inset: 50% 7% auto;
+  height: 46px;
+  margin-top: -23px;
+  display: flex;
+  background: #fff;
+}
+.paper input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #141416;
+  font:
+    14px Inter,
+    sans-serif;
+}
+.paper input::placeholder {
+  color: #55554f;
+}
+.paper .bar button {
+  width: 46px;
+  border: 0;
+  background: #0e0e0f;
+  color: #e8e8e3;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.paper .note {
+  position: absolute;
+  left: 7%;
+  top: calc(50% + 32px);
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: #373734;
+}
+.card:not(.front) input,
+.card:not(.front) form {
+  pointer-events: none;
+}
+.corner {
+  position: absolute;
+  z-index: 200;
+  right: 24px;
+  bottom: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #e8e8e3;
+}
+.corner button {
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 200ms;
+  line-height: 0;
+}
+.corner input {
+  width: 0;
+  opacity: 0;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid #55555a;
+  background: none;
+  color: #e8e8e3;
+  font:
+    14px Inter,
+    sans-serif;
+  transition: opacity 200ms;
+}
+.corner.open input {
+  width: 160px;
+  opacity: 1;
+}
+.player {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  visibility: hidden;
+  overflow: hidden;
+  cursor: none;
+}
+.player.on {
+  visibility: visible;
+}
+.player.awake {
+  cursor: default;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+.picture {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  will-change: transform;
+}
+.picture video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: none;
+}
+.chrome {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 240ms;
+  background: linear-gradient(rgb(0 0 0 / 55%), transparent 18%, transparent 76%, rgb(0 0 0 / 75%));
+}
+.awake .chrome {
+  opacity: 1;
+}
+.player:not(.awake) .chrome {
+  pointer-events: none;
+}
+.chrome button {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #e8e8e3;
+  font:
+    13px Inter,
+    sans-serif;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 32px;
+}
+.chrome button:hover {
+  color: #fff;
+}
+.head {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14.5px;
+}
+.foot {
+  position: absolute;
+  inset: auto 20px 12px;
+}
+.keys {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.keys .last {
+  margin-left: auto;
+}
+.chrome input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background:
+    linear-gradient(#fff, #fff) 0 50% / calc(var(--at, 0) * 100%) 2px no-repeat,
+    linear-gradient(rgb(255 255 255 / 30%), rgb(255 255 255 / 30%)) 0 50% / 100% 2px no-repeat;
+  cursor: pointer;
+}
+.chrome input.volume {
+  width: 76px;
+  --at: 0.7;
+}
+.chrome input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3px;
+  height: 12px;
+  background: #fff;
+}
+.chrome input::-moz-range-thumb {
+  width: 3px;
+  height: 12px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+@media (max-width: 860px) {
+  .window-body {
+    aspect-ratio: auto;
+    height: min(118vw, 560px);
+  }
+  .keys .volume,
+  .keys [data-do="before"],
+  .keys [data-do="after"] {
+    display: none;
+  }
+  .corner {
+    right: 14px;
+    bottom: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card *,
+  .player * {
+    transition: none !important;
+  }
+}

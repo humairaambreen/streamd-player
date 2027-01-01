@@ -1,0 +1,425 @@
+/* The scroll on the dubbing page: a scene lifted apart into its picture and its voices. */
+#run h1,
+#run h2 {
+  font-weight: 100;
+  letter-spacing: -0.03em;
+  max-width: none;
+}
+#run h1 {
+  max-width: 11ch;
+}
+#pin,
+#pin * {
+  box-sizing: border-box;
+}
+#run h1 {
+  font-size: clamp(44px, 7.6vw, 124px);
+  line-height: 1.02;
+  max-width: 11ch;
+}
+#run h1 span {
+  display: inline-block;
+  white-space: pre;
+}
+.cap h2 {
+  font-size: clamp(32px, 3.5vw, 54px);
+  line-height: 1.1;
+}
+.cap p,
+.open p {
+  margin-top: 18px;
+  color: var(--soft);
+  font-size: 17px;
+  line-height: 28px;
+  max-width: 24em;
+}
+.open p {
+  color: var(--text);
+}
+.speech {
+  font-weight: 100;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.speech.hi {
+  font-family: "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+.btn {
+  flex: 1;
+  min-width: 176px;
+  height: 52px;
+  border: 0;
+  border-radius: 0;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.btn:hover {
+  background: #333337;
+}
+.btn[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn:active {
+  opacity: 0.85;
+}
+.buttons {
+  display: flex;
+  gap: 12px;
+}
+#run .credit {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* Without script or with reduced motion the same words read as a plain page */
+html:not(.live) #run {
+  width: min(980px, 100% - 40px);
+  margin: auto;
+  padding: 96px 0;
+  display: grid;
+  gap: 56px;
+}
+html:not(.live) #stage,
+html:not(.live) #pin {
+  display: contents;
+}
+html:not(.live) #film {
+  position: relative;
+  aspect-ratio: 1280/532;
+  order: 2;
+}
+html:not(.live) .open {
+  order: 1;
+}
+html:not(.live) .cap {
+  order: 3;
+}
+html:not(.live) .c-hear {
+  order: 2;
+  margin-top: -24px;
+  display: grid;
+  gap: 20px;
+}
+html:not(.live) .speech {
+  position: static;
+  background: var(--paper);
+  padding: 24px;
+  font-size: 32px;
+  line-height: 1.35;
+  order: 3;
+  margin-bottom: -40px;
+}
+html:not(.live) :is(.sheet, #page, .rod, #bar i, #bar input, #clock, #ink, .shade) {
+  display: none;
+}
+html:not(.live) #bar {
+  position: static;
+  order: 2;
+  margin-top: -48px;
+}
+#film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#film #play {
+  visibility: hidden;
+}
+#film.playing #play {
+  visibility: visible;
+}
+
+.live #run {
+  position: relative;
+}
+.live #pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+.live #stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1700px;
+  transform-style: preserve-3d;
+}
+.live .item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  backface-visibility: visible;
+  visibility: hidden;
+}
+#film {
+  background: #000;
+}
+#film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(232, 232, 227, 0.16);
+}
+#page {
+  background: var(--paper);
+}
+.sheet {
+  overflow: hidden;
+}
+.sheet.music {
+  background: #2b2b2f;
+  color: var(--text);
+}
+.sheet.voices,
+.strip {
+  background: var(--paper);
+  color: var(--ink);
+}
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(14, 14, 15, 0.3);
+}
+.music::after {
+  box-shadow: inset 0 0 0 1px rgba(232, 232, 227, 0.18);
+}
+.sheet b {
+  position: absolute;
+  left: 16px;
+  top: 11px;
+  z-index: 2;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 24px;
+}
+.tape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  will-change: transform;
+}
+.tape canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+}
+.tape span {
+  position: absolute;
+  top: 8px;
+  font-size: 16px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tape .hi {
+  font-size: 21px !important;
+  line-height: 28px !important;
+  top: 2px !important;
+  font-family: "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+}
+.strip .hi,
+.hindi .strip .en {
+  visibility: hidden;
+}
+.hindi .strip .hi {
+  visibility: inherit;
+}
+.needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: currentColor;
+  z-index: 3;
+}
+.rod {
+  width: 1px;
+  background: rgba(232, 232, 227, 0.45);
+  transform-origin: 50% 0 !important;
+  top: 50%;
+}
+.pane {
+  transform-origin: 50% 50% !important;
+  background: rgba(232, 232, 227, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(232, 232, 227, 0.4);
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(14, 14, 15, 0.9),
+    rgba(14, 14, 15, 0.6) 42%,
+    rgba(14, 14, 15, 0.12) 75%,
+    rgba(14, 14, 15, 0.45)
+  );
+}
+#ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.live .open {
+  position: absolute;
+  left: max(20px, 4vw);
+  right: 20px;
+  bottom: 104px;
+}
+.live .cap {
+  position: absolute;
+  left: max(20px, 4vw);
+  width: min(400px, 30vw);
+  top: 50%;
+  translate: 0 -50%;
+  visibility: hidden;
+}
+.live .c-line,
+.live .c-again {
+  top: 92px;
+  translate: none;
+  color: var(--ink);
+  width: min(440px, 38vw);
+}
+.live :is(.c-line, .c-again) p {
+  color: #55554f;
+}
+.live .c-hear {
+  translate: none;
+  top: auto;
+  bottom: 74px;
+  width: auto;
+  right: max(20px, 4vw);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.c-hear p {
+  font-size: 15px;
+  line-height: 24px;
+  margin-top: 10px;
+  max-width: 32em;
+}
+.live .speech {
+  position: absolute;
+  visibility: hidden;
+  margin: 0;
+}
+.speech span {
+  display: inline-block;
+}
+.live #bar {
+  position: absolute;
+  z-index: 5;
+  left: max(20px, 4vw);
+  right: max(20px, 4vw);
+  bottom: 20px;
+}
+#bar i {
+  display: block;
+  height: 2.5px;
+  background: rgba(232, 232, 227, 0.25);
+  overflow: hidden;
+}
+#bar i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform-origin: 0 0;
+  transform: scaleX(var(--at, 0));
+}
+#bar div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+#bar input {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -13px;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  visibility: hidden;
+}
+#bar:has(input:focus-visible) i {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+.paper #bar {
+  color: var(--ink);
+}
+.paper #bar i {
+  background: rgba(14, 14, 15, 0.2);
+}
+.paper .credit {
+  color: #55554f;
+}
+
+@media (max-width: 760px) {
+  .live .cap {
+    width: auto;
+    right: 20px;
+    top: auto;
+    bottom: 76px;
+    translate: none;
+  }
+  .cap p,
+  .open p {
+    font-size: 16px;
+    line-height: 25px;
+    margin-top: 12px;
+  }
+  .live .c-line,
+  .live .c-again {
+    top: var(--capy);
+    bottom: auto;
+    width: auto;
+  }
+  .live .c-hear {
+    display: block;
+    bottom: 84px;
+  }
+  .c-hear .buttons {
+    margin-top: 22px;
+  }
+  .btn {
+    min-width: 0;
+    padding: 0 8px;
+  }
+  .sheet b {
+    font-size: 14px;
+    left: 10px;
+    top: 6px;
+  }
+  .tape span {
+    font-size: 14px;
+    top: 5px;
+  }
+}

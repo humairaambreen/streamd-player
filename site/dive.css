@@ -1,0 +1,217 @@
+/* The scroll on the front page. Without script or motion it reads as a plain page. */
+.end h2,
+.words h1,
+.words h2 {
+  font-weight: 100;
+  text-wrap: balance;
+}
+.words h1 {
+  font-size: clamp(42px, 5.6vw, 84px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  max-width: none;
+}
+.words h2 {
+  font-size: clamp(30px, 2.7vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  max-width: none;
+}
+.words p {
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.credit {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.lines {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.lines div {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+}
+.lines dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lines dd {
+  margin: 0;
+  color: var(--text);
+  line-height: 24px;
+}
+.hear {
+  display: flex;
+  gap: 1px;
+  background: var(--line);
+}
+.hear button {
+  flex: 1;
+  height: 44px;
+  border: 0;
+  background: #252528;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+.hear button:hover {
+  background: #303034;
+}
+.hear button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.hear button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Without motion, and without JavaScript: a plain page that says and shows the same things. */
+html:not(.live) canvas,
+html:not(.live) .hint,
+html:not(.live) .hear {
+  display: none;
+}
+html:not(.live) .words {
+  width: min(1040px, 100% - 48px);
+  margin-inline: auto;
+}
+html:not(.live) .words > * {
+  display: grid;
+  gap: 20px;
+  padding: 72px 0;
+  border-bottom: 1px solid var(--line);
+}
+html:not(.live) .words > * > p {
+  max-width: 38rem;
+}
+html:not(.live) .words img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+html:not(.live) .mark {
+  width: min(420px, 100%);
+  mix-blend-mode: screen;
+}
+
+.live figure,
+.live .mark {
+  display: none;
+}
+.live .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.live canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.live .words {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100svh;
+}
+.live .words > * {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.live .words > .on {
+  pointer-events: auto;
+}
+.live .hero {
+  left: clamp(24px, 5.5vw, 96px);
+  top: 50%;
+  width: min(600px, 46vw);
+  transform: translateY(-50%);
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}
+.live .hero p {
+  max-width: 30rem;
+  font-size: 18px;
+  line-height: 30px;
+}
+.live .hint {
+  font-size: 15px !important;
+  line-height: 24px !important;
+  color: var(--muted);
+}
+.live .cap {
+  left: 32px;
+  bottom: 32px;
+  width: 384px;
+  padding: 28px;
+  background: var(--bg);
+  display: grid;
+  gap: 14px;
+}
+.live .cap p {
+  font-size: 16px;
+  line-height: 25px;
+}
+.live .cap .credit {
+  font-size: 13px;
+  line-height: 18px;
+}
+.live .end {
+  left: 0;
+  right: 0;
+  bottom: max(7svh, 32px);
+  padding: 0 24px;
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+  text-align: center;
+}
+.live .end p {
+  max-width: 34rem;
+}
+.end h2 {
+  font-size: clamp(38px, 4.6vw, 68px);
+  line-height: 1.05;
+}
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+  .live .hero {
+    left: 24px;
+    right: 24px;
+    width: auto;
+    top: auto;
+    bottom: 28px;
+    transform: none;
+    gap: 18px;
+  }
+  .live .hero p {
+    font-size: 16px;
+    line-height: 25px;
+  }
+  .live .cap {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding: 22px 24px 24px;
+    gap: 10px;
+  }
+  .live .cap p,
+  .lines dd {
+    font-size: 15px;
+    line-height: 23px;
+  }
+  .live .end {
+    bottom: 8svh;
+  }
+}

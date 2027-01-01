@@ -1,0 +1,68 @@
+<div id="run">
+  <div id="pin">
+    <div id="stage">
+      <div class="item" id="page"></div>
+      <div class="item" id="film">
+        <video id="scrub" muted playsinline preload="auto" aria-label="A scene from Tears of Steel"></video>
+        <video id="play" playsinline preload="metadata"></video>
+      </div>
+    </div>
+    <div class="shade"></div>
+    <canvas id="ink" aria-hidden="true"></canvas>
+
+    <div class="open">
+      <h1>Scroll to take this scene apart</h1>
+      <p>streamd is a free, open source player that dubs films on your own computer. Your scroll is the playhead.</p>
+    </div>
+    <div class="cap c-one"><h2>A film is a picture with its sound underneath</h2></div>
+    <div class="cap c-split"><h2>First, the voices come out</h2><p>streamd splits the voices from the music and effects, so everything that isn't speech stays as it was.</p></div>
+    <div class="cap c-who"><h2>Then it learns who is speaking</h2><p>It works out who speaks when, and gives each voice a strip of its own.</p></div>
+    <div class="cap c-line"><h2>Take one line</h2><p>It writes down what she says, and how long she takes to say it.</p></div>
+    <p class="speech en" lang="en">Why don't you just admit that you're freaked out by my robot hand?</p>
+    <div class="cap c-again"><h2>Say it again in Hindi</h2><p>The translation fits the time she took, and it is spoken in her own voice.</p></div>
+    <p class="speech hi" lang="hi">क्यों नहीं मान लेता कि मेरी रोबोटिक हाथ से तू डर रहा है?</p>
+    <div class="cap c-back"><h2>Put it all back together</h2><p>It checks its own lines, matches the loudness, and mixes the new voices back over the music.</p></div>
+    <div class="cap c-hear">
+      <div><h2>Now hear it</h2><p>Dubbed by streamd on a 2020 MacBook Air with M1 and 8 GB, and nothing was edited afterwards. If that old laptop can do it, yours can too.</p></div>
+      <div class="buttons"><button class="btn" data-lang="en" aria-pressed="false">Play in English</button><button class="btn" data-lang="hi" aria-pressed="false">Play in Hindi</button></div>
+    </div>
+    <div id="bar"><i></i><input type="range" min="0" max="30" step="0.1" value="0" aria-label="Position in the scene"><div><span id="clock">0:00 / 0:30</span><span class="credit">Films by Blender Foundation, CC BY</span></div></div>
+  </div>
+</div>
+<audio id="hindi" preload="auto"></audio>
+
+<main>
+  <section class="wrap">
+    <h2>What happens, in order</h2>
+    <p class="lead">streamd dubs a film in sections of about 30 seconds and plays each one when it's ready. Each section goes through seven steps, all on your own computer.</p>
+    <ol class="steps">
+      <li><h3>Split the sound</h3><p>The voices are lifted out. The music and effects are left as they were.</p><small>UVR-MDX-NET</small></li>
+      <li><h3>Find who speaks</h3><p>It marks where speech starts and stops, and matches every line to an actor by voice.</p><small>Silero VAD, WeSpeaker</small></li>
+      <li><h3>Write it down</h3><p>Each line becomes text, in the language it was spoken in.</p><small>Qwen3-ASR</small></li>
+      <li><h3>Translate it to fit</h3><p>The translation has to be sayable in the time the actor took. Swearing stays swearing.</p><small>Gemma 4</small></li>
+      <li><h3>Say it in their voice</h3><p>Every line is spoken by a copy of the voice of the actor who said it.</p><small>Chatterbox</small></li>
+      <li><h3>Listen back</h3><p>streamd listens to its own line. If words came out wrong, it says it again.</p><small>Qwen3-ASR</small></li>
+      <li><h3>Mix it</h3><p>The line is matched to the loudness of the original and laid back over the music.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap pair">
+    <div><h2>What it needs</h2>
+      <p class="lead">8 GB of memory works, but slowly. 16 GB, or a graphics card with 8 GB, is comfortable. The models are a 7.2 GB download, once.</p>
+      <p class="lead">It uses the graphics card you have, without any setup: NVIDIA, AMD, Intel or Apple.</p>
+      <p class="lead"><a href="/docs/dubbing">Start your first dub</a></p></div>
+    <img src="images/settings-ai-advanced.webp" width="1920" height="1179" loading="lazy" alt="streamd's settings, with one line for each step of the dub">
+  </section>
+
+  <section class="wrap">
+    <h2>Where it still goes wrong</h2>
+    <ul class="list">
+      <li><h3>People talking over each other</h3><p>They can end up sharing one voice.</p></li>
+      <li><h3>Very short lines</h3><p>Now and then one gets the wrong actor, or stays in the original language.</p></li>
+      <li><h3>Lips</h3><p>The picture isn't touched, so lips don't match the new words.</p></li>
+      <li><h3>Languages other than Hindi</h3><p>There are 12, but Hindi has had by far the most work.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="get"><div class="get"><h2>Try it on a film of yours</h2>{{systems}}</div></section>
+</main>

@@ -7,6 +7,9 @@ streamd can dub a film into another language in the actors' own voices. It all h
 ## Start a dub
 
 1. Go to **Settings, AI Features** and download the models. It's 7.2 GB, once.
+
+   ![The AI Features page in settings, with the dubbing models installed](images/settings-ai.webp)
+
 2. Play something and open the options button at the bottom right.
 3. Pick a language under **AI Voice Dub** and press the button.
 
@@ -22,7 +25,7 @@ Hindi has had by far the most work. Swearing is translated as swearing.
 
 ## How long it takes
 
-It depends on your graphics card. On a base M1 MacBook with 8 GB, 30 seconds of film takes several minutes, so start the dub well before you want to watch. A computer with a proper graphics card and more memory is much quicker.
+It depends on your graphics card. On a 2020 MacBook Air with M1 and 8 GB, 30 seconds of film takes several minutes, so start the dub well before you want to watch. A computer with a proper graphics card and more memory is much quicker.
 
 ## What it uses
 
@@ -61,4 +64,8 @@ Two people talking over each other can end up with one voice. A short line now a
 
 ## Using your own API key
 
-Under **Advanced options** you can swap any step for an online service of your own, or pick different models. If you do, that step's text or sound is sent to the service you chose.
+Under **Advanced options** you can swap any step for an online service of your own, or pick different models.
+
+![The advanced options, with one line for each step of the dub](images/settings-ai-advanced.webp)
+
+If you do, that step's text or sound is sent to the service you chose.

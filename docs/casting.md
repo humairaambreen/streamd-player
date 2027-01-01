@@ -2,11 +2,15 @@
 
 ## To a TV
 
-While something plays, move the mouse and choose **Cast to TV** at the top right. streamd finds Chromecasts and most smart TVs on your network. Playback on your computer pauses while the TV plays.
+Open **Settings, Casting** and choose **Search for TVs**. streamd finds Chromecasts and most smart TVs on your Wi-Fi. Pick yours from the list.
+
+![The Casting page in settings, with Search for TVs and Receive casts](images/settings-casting.webp)
+
+If something is open in the player, you choose whether to send **This video** or your **Entire screen**. Playback on your computer pauses while the TV plays the video.
 
 The TV has to understand the format itself. A Chromecast often can't play MKV files.
 
-You can also mirror your whole screen. That shows the picture without sound.
+Your entire screen is sent as a picture without sound, a few seconds behind.
 
 ## To your computer
 

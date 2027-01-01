@@ -2,6 +2,8 @@
 
 Paste the address of a playlist and it becomes a folder on the home screen. You can search it, and **Refresh** inside the folder fetches it again without losing your place in anything.
 
+![A folder called Blender films with four films in it](images/folder.webp)
+
 streamd doesn't come with any channels or films. Only add sources you're allowed to watch.
 
 ## M3U playlists
