@@ -74,6 +74,8 @@ streamd stands on [mpv](https://mpv.io), [FFmpeg](https://ffmpeg.org), [yt-dlp](
 
 The films in the pictures are Big Buck Bunny, Sintel, Cosmos Laundromat and Tears of Steel, © [Blender Foundation](https://studio.blender.org/films/), shared under Creative Commons Attribution.
 
+Made by [Humaira Ambreen](https://humairaambreen.pages.dev/). [More about streamd and how it was built](https://humairaambreen.pages.dev/projects/streamd/).
+
 ## Licence
 
 [GPL-3.0](LICENSE), or any later version. The Inter typeface is under the SIL Open Font License.
