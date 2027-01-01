@@ -2,16 +2,16 @@
 <h1 align="center">streamd</h1>
 <p align="center">A media player that can dub films into your language, on your own computer.</p>
 <p align="center">
-  <a href="https://humairaambreen.github.io/streamd-player/">Website</a> ·
+  <a href="https://streamd.pages.dev/">Website</a> ·
   <a href="https://github.com/humairaambreen/streamd-player/releases/latest">Download</a> ·
-  <a href="https://humairaambreen.github.io/streamd-player/docs/install.html">Docs</a>
+  <a href="https://streamd.pages.dev/docs/install">Docs</a>
 </p>
 
 ![streamd's home screen, with Big Buck Bunny in front](docs/images/home.webp)
 
 Paste a link, drop a file or open a torrent, and it plays. If the film isn't in your language, streamd can dub it. It keeps the actors' own voices, the music and the effects, and nothing gets uploaded anywhere.
 
-You can [listen to a scene](https://humairaambreen.github.io/streamd-player/#film) in English and in the Hindi streamd made from it.
+You can [listen to a scene](https://streamd.pages.dev/#film) in English and in the Hindi streamd made from it.
 
 ## Get it
 
