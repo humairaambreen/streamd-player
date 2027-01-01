@@ -11,6 +11,7 @@ function Get-Asset($repo, $pattern, $file) {
 }
 
 Copy-Item target/release/streamd.exe, LICENSE, README.md $out
+& "$PSScriptRoot/sign.ps1" "$out/streamd.exe"
 
 # The player itself
 $mpv = gh release view --repo shinchiro/mpv-winbuild-cmake --json assets --jq '.assets[].name' |

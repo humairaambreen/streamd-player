@@ -27,6 +27,7 @@ jobs:
           $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
           choco install innosetup -y --no-progress | Out-Null
           & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" "/DVersion=$version" packaging/windows/installer.iss
+          ./packaging/windows/sign.ps1 streamd-windows-x64-setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -45,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos
-          path: streamd-macos-arm64.zip
+          path: streamd-macos-arm64.*
           compression-level: 0
 
   linux:
@@ -56,13 +57,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: |
           sudo apt-get update
-          sudo apt-get install -y libmpv2 ffmpeg patchelf libssl-dev libxkbcommon-dev pkg-config
+          sudo apt-get install -y libmpv2 ffmpeg patchelf rpm libssl-dev libxkbcommon-dev pkg-config
       - run: cargo build --release
       - run: ./packaging/linux/package.sh
+      - run: ./packaging/linux/packages.sh
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: streamd-linux-x64.tar.gz
+          path: streamd-linux-x64.*
           compression-level: 0
 
   try-windows:
@@ -89,6 +91,20 @@ jobs:
           ditto -x -k streamd-macos-arm64.zip .
           codesign --verify --deep --strict streamd.app
           env -i HOME="$HOME" PATH=/usr/bin:/bin streamd.app/Contents/MacOS/streamd --check
+      - name: Install from the disk image
+        run: |
+          codesign --verify streamd-macos-arm64.dmg
+          hdiutil attach streamd-macos-arm64.dmg -mountpoint disk
+          test "$(readlink disk/Applications)" = /Applications
+          test -f disk/.DS_Store
+          open disk && sleep 5 && screencapture -x look-dmg.png
+          ditto disk/streamd.app /Applications/streamd.app
+          hdiutil detach disk
+          codesign --verify --deep --strict /Applications/streamd.app
+          env -i HOME="$HOME" PATH=/usr/bin:/bin /Applications/streamd.app/Contents/MacOS/streamd --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: look-macos, path: look-*.png }
 
   try-linux:
     needs: linux
@@ -98,12 +114,22 @@ jobs:
       matrix:
         include:
           - image: ubuntu:24.04
+            as: deb
             setup: apt-get update && apt-get install -y xvfb imagemagick libgl1 libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libfontconfig1 libasound2t64 libpulse0 libpipewire-0.3-0 libjack0
           - image: debian:13
+            as: deb
+            setup: apt-get update && apt-get install -y xvfb imagemagick libgl1 libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libfontconfig1 libasound2t64 libpulse0 libpipewire-0.3-0 libjack0
+          - image: debian:13
+            as: tar
             setup: apt-get update && apt-get install -y xvfb imagemagick libgl1 libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libfontconfig1 libasound2t64 libpulse0 libpipewire-0.3-0 libjack0
           - image: fedora:latest
+            as: rpm
+            setup: dnf install -y xorg-x11-server-Xvfb ImageMagick mesa-dri-drivers mesa-libGL mesa-libEGL libxkbcommon-x11 libXcursor libXi libXrandr fontconfig alsa-lib pulseaudio-libs pipewire-libs pipewire-jack-audio-connection-kit-libs tar gzip
+          - image: fedora:latest
+            as: tar
             setup: dnf install -y xorg-x11-server-Xvfb ImageMagick mesa-dri-drivers mesa-libGL mesa-libEGL libxkbcommon-x11 libXcursor libXi libXrandr fontconfig alsa-lib pulseaudio-libs pipewire-libs pipewire-jack-audio-connection-kit-libs tar gzip
           - image: archlinux:latest
+            as: tar
             setup: pacman -Syu --noconfirm xorg-server-xvfb imagemagick mesa libxkbcommon-x11 libxcursor libxi libxrandr fontconfig alsa-lib libpulse libpipewire pipewire-jack
     container: ${{ matrix.image }}
     steps:
@@ -111,8 +137,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: linux }
-      - run: ./packaging/linux/try.sh
-      - run: echo "name=look-$(echo ${{ matrix.image }} | tr ':/' '--')" >> "$GITHUB_OUTPUT"
+      - run: ./packaging/linux/try.sh ${{ matrix.as }}
+      - run: echo "name=look-$(echo ${{ matrix.image }}-${{ matrix.as }} | tr ':/' '--')" >> "$GITHUB_OUTPUT"
         id: n
         if: always()
       - uses: actions/upload-artifact@v4
@@ -161,3 +187,18 @@ jobs:
           STREAMD_UPDATE_FAKE_CURRENT=0.0.1 "${{ matrix.run }}" --update | tee out.txt
           grep -q "Updated to ${GITHUB_REF_NAME#v}" out.txt
           "${{ matrix.run }}" --check
+
+  try-update-package:
+    needs: publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: linux }
+      - name: An older streamd from the .deb updates itself to this release
+        run: |
+          sudo apt-get update && sudo apt-get install -y ./streamd-linux-x64.deb
+          before="$(stat -c %i /opt/streamd/streamd)"
+          sudo STREAMD_UPDATE_FAKE_CURRENT=0.0.1 streamd --update | tee out.txt
+          grep -q "Updated to ${GITHUB_REF_NAME#v}" out.txt
+          test "$before" != "$(stat -c %i /opt/streamd/streamd)"
+          streamd --check

@@ -68,7 +68,16 @@ fn register_impl() -> Result<(), String> {
 #[cfg(all(unix, not(target_os = "macos")))]
 fn register_impl() -> Result<(), String> {
     use std::path::PathBuf;
-    use std::process::{Command, Stdio};
+    use std::process::Stdio;
+    if crate::update::package().is_some() {
+        // The package brought the desktop entry, icon and file type along. Only the choice is left to make.
+        let done = crate::proc::command("xdg-mime")
+            .args(["default", "streamd.desktop", "application/x-streamd", "application/x-bittorrent", "x-scheme-handler/magnet"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        return if done.is_ok_and(|s| s.success()) { Ok(()) } else { Err("xdg-mime isn't installed".into()) };
+    }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let home = std::env::var_os("HOME").map(PathBuf::from).ok_or("no home folder")?;
     let data = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| home.join(".local/share"));

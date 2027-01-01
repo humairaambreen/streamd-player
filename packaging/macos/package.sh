@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds streamd.app with everything it needs inside and zips it.
+# Builds streamd.app with everything it needs inside, then a .dmg for people and a .zip for the updater.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 app=dist/streamd.app
@@ -58,3 +58,9 @@ rpath "$bin/ffprobe" "@loader_path/../../Frameworks"
 for f in "$app"/Contents/Frameworks/*.dylib "$bin"/*; do codesign --force --sign - "$f"; done
 codesign --force --sign - "$app"
 ditto -c -k --keepParent "$app" streamd-macos-arm64.zip
+
+python3 -m venv dist/venv
+dist/venv/bin/pip install --quiet dmgbuild==1.6.5
+rm -f streamd-macos-arm64.dmg
+dist/venv/bin/dmgbuild -s packaging/macos/dmg.py streamd streamd-macos-arm64.dmg
+codesign --force --sign - streamd-macos-arm64.dmg

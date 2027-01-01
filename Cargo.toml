@@ -1,6 +1,6 @@
 [package]
 name = "streamd"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "A media player for files, links and torrents, with offline dubbing"
 license = "GPL-3.0-or-later"

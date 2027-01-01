@@ -4,3 +4,6 @@
 *.zip
 *.tar.gz
 node_modules
+*.dmg
+*.deb
+*.rpm

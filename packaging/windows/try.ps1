@@ -6,6 +6,12 @@ Start-Process ./streamd-windows-x64-setup.exe "/VERYSILENT /SUPPRESSMSGBOXES /NO
 $app = "$env:LOCALAPPDATA/Programs/streamd"
 $exe = "$app/streamd.exe"
 
+foreach ($f in "./streamd-windows-x64-setup.exe", $exe) {
+    $s = Get-AuthenticodeSignature $f
+    Write-Output "$f is signed by $($s.SignerCertificate.Subject)"
+    if (-not $s.SignerCertificate -or $s.Status -in "NotSigned", "HashMismatch") { throw "$f has no good signature" }
+}
+
 $p = Start-Process $exe "--check" -Wait -PassThru -RedirectStandardOutput check.txt
 Get-Content check.txt
 if ($p.ExitCode) { throw "--check failed" }

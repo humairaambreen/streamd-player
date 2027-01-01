@@ -69,8 +69,45 @@ pub fn is_newer(remote: &str, local: &str) -> bool {
     a > b
 }
 
+/// `deb` or `rpm` when this copy came from one, so that it is updated the same way.
+#[cfg(target_os = "linux")]
+pub fn package() -> Option<&'static str> {
+    let note = std::env::current_exe().ok()?.with_file_name("package");
+    match std::fs::read_to_string(note).ok()?.trim() {
+        "deb" => Some("deb"),
+        "rpm" => Some("rpm"),
+        _ => None,
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn package() -> Option<&'static str> {
+    None
+}
+
+/// Puts a downloaded package in with the system's own tool, which asks for the password.
+fn install_package(file: &Path) -> Result<(), String> {
+    let tool: &[&str] = if file.extension().is_some_and(|e| e == "deb") { &["dpkg", "-i"] } else { &["rpm", "-U", "--replacepkgs"] };
+    let root = crate::proc::command("id").arg("-u").output().is_ok_and(|o| o.stdout.trim_ascii() == b"0");
+    let mut cmd = crate::proc::command(if root { tool[0] } else { "pkexec" });
+    cmd.args(if root { &tool[1..] } else { tool }).arg(file);
+    let out = cmd.output().map_err(|_| format!("Couldn't ask for your password. Install {SITE}/releases/latest by hand."))?;
+    match out.status.code() {
+        Some(0) => {}
+        Some(126 | 127) if !root => return Err("The update needs your password to go in. Nothing was changed.".into()),
+        _ => return Err(format!("Installing the update failed: {}", String::from_utf8_lossy(&out.stderr).trim())),
+    }
+    *RESTART_PATH.lock().unwrap() = Some(PathBuf::from("/opt/streamd/streamd"));
+    Ok(())
+}
+
 /// The release file that matches this computer.
 fn asset_name() -> Option<&'static str> {
+    match package() {
+        Some("deb") => return Some("streamd-linux-x64.deb"),
+        Some(_) => return Some("streamd-linux-x64.rpm"),
+        None => {}
+    }
     match (std::env::consts::OS, std::env::consts::ARCH) {
         ("macos", "aarch64") => Some("streamd-macos-arm64.zip"),
         ("windows", "x86_64") => Some("streamd-windows-x64.zip"),
@@ -375,6 +412,9 @@ fn payload_root(dest: &Path) -> Result<PathBuf, String> {
 static RESTART_PATH: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 fn install_archive(archive: &Path) -> Result<(), String> {
+    if archive.extension().is_some_and(|e| e == "deb" || e == "rpm") {
+        return install_package(archive);
+    }
     let dest = archive.with_file_name("unpacked");
     extract(archive, &dest)?;
     let root = payload_root(&dest)?;
