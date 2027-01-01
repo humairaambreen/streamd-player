@@ -7,7 +7,7 @@ Everything streamd needs comes with it. You don't have to install mpv, ffmpeg or
 You need Windows 10 or 11, 64-bit.
 
 1. Download [streamd-windows-x64-setup.exe](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-windows-x64-setup.exe) and open it.
-2. Windows may show a blue "Windows protected your PC" box, because streamd isn't signed with a paid certificate. Click **More info**, then **Run anyway**.
+2. Windows may show a blue "Windows protected your PC" box, because streamd isn't signed with a paid certificate. The files do carry a signature, but one I made myself, which Windows doesn't know. Click **More info**, then **Run anyway**.
 
 It installs for your user only, so it never asks for an administrator password. There is also a [zip](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-windows-x64.zip) you can unpack anywhere and run.
 
@@ -15,12 +15,29 @@ It installs for your user only, so it never asks for an administrator password. 
 
 You need a Mac with Apple silicon (M1 or newer) and macOS 15 or later.
 
-1. Download [streamd-macos-arm64.zip](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-macos-arm64.zip), open it, and drag streamd to Applications.
+1. Download [streamd-macos-arm64.dmg](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-macos-arm64.dmg), open it, and drag streamd to Applications.
 2. The first time you open it, macOS will say it can't check the app, because it isn't notarised by Apple. Go to **System Settings, Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
 
 ## Linux
 
 You need a 64-bit Intel or AMD computer and a system from 2024 or later: Ubuntu 24.04, Debian 13, a current Fedora, Arch, or anything as new.
+
+**Ubuntu and Debian:** download [streamd-linux-x64.deb](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.deb) and open it, or run:
+
+```sh
+curl -LO https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.deb
+sudo apt install ./streamd-linux-x64.deb
+```
+
+**Fedora:** download [streamd-linux-x64.rpm](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.rpm) and open it, or run:
+
+```sh
+sudo dnf install https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.rpm
+```
+
+Updates from inside streamd ask for your password, like any other package. Remove it with `sudo apt remove streamd` or `sudo dnf remove streamd`.
+
+**Arch and everything else, or if you don't have root:**
 
 ```sh
 curl -LO https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.tar.gz

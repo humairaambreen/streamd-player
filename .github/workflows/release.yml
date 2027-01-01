@@ -94,12 +94,12 @@ jobs:
       - name: Install from the disk image
         run: |
           codesign --verify streamd-macos-arm64.dmg
-          hdiutil attach streamd-macos-arm64.dmg -mountpoint disk
-          test "$(readlink disk/Applications)" = /Applications
-          test -f disk/.DS_Store
-          open disk && sleep 5 && screencapture -x look-dmg.png
-          ditto disk/streamd.app /Applications/streamd.app
-          hdiutil detach disk
+          hdiutil attach streamd-macos-arm64.dmg
+          test "$(readlink /Volumes/streamd/Applications)" = /Applications
+          test -f /Volumes/streamd/.DS_Store
+          open /Volumes/streamd && sleep 5 && screencapture -x look-dmg.png
+          ditto /Volumes/streamd/streamd.app /Applications/streamd.app
+          hdiutil detach /Volumes/streamd
           codesign --verify --deep --strict /Applications/streamd.app
           env -i HOME="$HOME" PATH=/usr/bin:/bin /Applications/streamd.app/Contents/MacOS/streamd --check
       - uses: actions/upload-artifact@v4
@@ -158,8 +158,13 @@ jobs:
           grep -q "^version = \"$version\"" Cargo.toml || { echo "Cargo.toml doesn't say $version"; exit 1; }
           awk "/^## $version/{on=1;next} /^## /{on=0} on" CHANGELOG.md > notes.md
           test -s notes.md
-          gh release create "$GITHUB_REF_NAME" --title "streamd $version" --notes-file notes.md \
-            files/windows/* files/macos/* files/linux/*
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "streamd $version" --notes-file notes.md
+            gh release upload "$GITHUB_REF_NAME" --clobber files/windows/* files/macos/* files/linux/*
+          else
+            gh release create "$GITHUB_REF_NAME" --title "streamd $version" --notes-file notes.md \
+              files/windows/* files/macos/* files/linux/*
+          fi
 
   try-update:
     needs: publish

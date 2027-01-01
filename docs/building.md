@@ -39,7 +39,7 @@ cargo run --release
 ```sh
 cd site
 npm install
-npm run build     # makes dist/site
+npm run build     # makes dist/site, and fetches the videos the first time
 npm run share     # redraws the pictures shown when a link is shared
 npm run deploy    # builds and publishes it to Cloudflare Pages
 ```

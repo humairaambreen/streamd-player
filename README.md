@@ -18,8 +18,8 @@ You can [take a scene apart](https://streamd.pages.dev/how-dubbing-works) and he
 | | |
 | --- | --- |
 | **Windows** 10 or 11 | [Installer](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-windows-x64-setup.exe) or [zip](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-windows-x64.zip) |
-| **macOS** 15 or later, Apple silicon | [App](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-macos-arm64.zip) |
-| **Linux**, Ubuntu 24.04 or as new | [tar.gz](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.tar.gz) |
+| **macOS** 15 or later, Apple silicon | [Disk image](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-macos-arm64.dmg) |
+| **Linux**, Ubuntu 24.04 or as new | [.deb](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.deb) for Ubuntu and Debian, [.rpm](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.rpm) for Fedora, [tar.gz](https://github.com/humairaambreen/streamd-player/releases/latest/download/streamd-linux-x64.tar.gz) for the rest |
 
 There's nothing else to install. Windows and macOS will warn you the first time, because I haven't paid for a signing certificate. [Here's what to click.](docs/install.md)
 

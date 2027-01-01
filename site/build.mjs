@@ -21,7 +21,7 @@ export const pages = {
       "A free, open source media player for Windows, macOS and Linux. It plays files, links and torrents, and dubs films into 12 languages in the actors' own voices, on your computer.",
     share: "Hear any film in your language",
     css: ["dive", "app"],
-    js: ["dive", "app"],
+    js: ["media", "glide", "dive", "app"],
   },
   "how-dubbing-works": {
     file: "dubbing",
@@ -30,7 +30,7 @@ export const pages = {
       "Scroll a real film scene apart and watch streamd dub it from English into Hindi in the actor's own voice, step by step. Made on a 2020 MacBook Air.",
     share: "A film scene, taken apart",
     css: ["apart"],
-    js: ["apart"],
+    js: ["media", "glide", "apart"],
   },
   download: {
     file: "download",
@@ -76,8 +76,8 @@ const plain = (html) =>
 const icon = (os) => `<svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[os]}"/></svg>`;
 const systems = [
   ["windows", "Windows", "Windows 10 or 11, 64-bit", "Download for Windows", "streamd-windows-x64-setup.exe"],
-  ["mac", "macOS", "Apple silicon, macOS 15 or later", "Download for Mac", "streamd-macos-arm64.zip"],
-  ["linux", "Linux", "64-bit, Ubuntu 24.04 or as new", "Download for Linux", "streamd-linux-x64.tar.gz"],
+  ["mac", "macOS", "Apple silicon, macOS 15 or later", "Download for Mac", "streamd-macos-arm64.dmg"],
+  ["linux", "Linux", "Ubuntu 24.04, Debian 13 or newer, 64-bit", "Download for Linux", "streamd-linux-x64.deb"],
 ];
 const parts = {
   version,
@@ -197,6 +197,18 @@ const fill = (name) => read(`site/pages/${name}.html`).replace(/\{\{(\w+)\}\}/g,
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(`${out}docs`, { recursive: true });
+  // The videos are too heavy for Git. They live on the site, so a fresh copy of the code gets them from there.
+  const films = ["bunny", "sintel", "cosmos", "steel"].map((n) => `films/${n}`);
+  const clips = ["bunny", "sintel", "cosmos", "scene", "scene-scrub"].map((n) => `media/${n}`);
+  for (const name of [...films, ...clips].flatMap((n) => ["hevc", "h264", "small"].map((k) => `${n}.${k}.mp4`))) {
+    const file = `${root}site/${name}`;
+    if (existsSync(file)) continue;
+    console.log(`fetching ${name}`);
+    const r = await fetch(`${SITE}/${name}`);
+    if (!r.ok || r.headers.get("content-type") !== "video/mp4") throw new Error(`${SITE}/${name}: ${r.status}`);
+    mkdirSync(`${root}site/films`, { recursive: true });
+    writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+  }
   cpSync(`${root}site`, out, { recursive: true, filter: (f) => !/(\.mjs|\.json|node_modules|site\/pages.*)$/.test(f) });
   cpSync(`${root}docs/images`, `${out}images`, { recursive: true });
 

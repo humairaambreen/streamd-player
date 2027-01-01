@@ -34,37 +34,33 @@
       reflection(name);
       dirty = true;
     };
-    i.src = `media/${name}.webp`;
+    i.src = footage.picture(name);
   };
-  // Each clip is a short loop whose end runs into its start, so it never has to jump. It is fetched whole, which
-  // makes looping and seeking instant in every browser, whatever the server thinks of byte ranges.
-  const clip = (file, loop = true) => {
+  // Each clip is a short loop whose end runs into its start, so it never has to jump.
+  const clip = (name, loop = true) => {
     const v = document.createElement("video");
     Object.assign(v, { muted: true, playsInline: true, loop, preload: "auto" });
-    const c = { v, on: false, loading: null };
+    const c = { v, on: false, loading: null, frame: null, at: -1 };
     for (const e of ["loadeddata", "seeked"]) v.addEventListener(e, () => (dirty = true));
-    c.load = () =>
-      (c.loading ??= fetch(`media/${file}`)
-        .then((r) => r.blob())
-        .then(
-          (b) =>
-            new Promise((k) => {
-              v.addEventListener("loadeddata", k, { once: true });
-              v.src = URL.createObjectURL(b);
-              v.load();
-            }),
-        )
-        .catch(() => (c.loading = null)));
+    c.load = () => (c.loading ??= footage.load(v, `media/${name}`));
     return c;
   };
-  const clips = { bunny: clip("bunny.mp4"), cosmos: clip("cosmos.mp4"), sintel: clip("sintel.mp4") };
-  const talk = clip("scene.mp4", false),
+  const clips = { bunny: clip("bunny"), cosmos: clip("cosmos"), sintel: clip("sintel") };
+  const talk = clip("scene", false),
     hindi = new Audio();
-  hindi.preload = "none";
-  hindi.src = "media/scene-hindi.m4a";
   // A browser may have no picture to give while a video loads or seeks. The still is the loop's first frame, so nobody notices.
   const steady = (v) => v.readyState > 1 && !v.seeking;
-  const picture = (name) => (clips[name] && steady(clips[name].v) ? clips[name].v : stills[name]);
+  // Each new frame is copied once and drawn from there, however many screens show it.
+  const copy = (c) => {
+    const { v } = c;
+    if (!steady(v) || v.currentTime === c.at) return c.frame;
+    c.frame ??= canvas(v.videoWidth, v.videoHeight);
+    if (c.frame.width !== v.videoWidth) Object.assign(c.frame, { width: v.videoWidth, height: v.videoHeight });
+    c.frame.getContext("2d", { alpha: false }).drawImage(v, 0, 0);
+    c.at = v.currentTime;
+    return c.frame;
+  };
+  const picture = (name) => (clips[name] && copy(clips[name])) || stills[name];
   const play = (c, on) => {
     if (on) c.load();
     if (on !== c.on) {
@@ -74,11 +70,11 @@
     }
   };
   // The bridge scene follows the scroll. Winding a video back and forth leaves holes, so it is a row of pictures instead.
-  const BRIDGE = 20,
+  const BRIDGE = 37,
     bridge = [];
   for (let n = 1; n <= BRIDGE; n++) {
     const i = new Image();
-    i.src = `media/bridge/${String(n).padStart(2, "0")}.webp`;
+    i.src = `media/bridge${footage.small ? "-small" : ""}/${String(n).padStart(2, "0")}.webp?2`;
     i.decode()
       .then(() => {
         const c = canvas(i.naturalWidth, i.naturalHeight);
@@ -188,6 +184,7 @@
   // Each world is a box that covers the window and has the same shape as the screen it is seen in.
   // `hole` is that next screen, in the world's own units with 0,0 in the middle.
   let sharp = 1,
+    fine = 1,
     W = 1,
     H = 1,
     tall = false,
@@ -207,10 +204,12 @@
     H = stage.clientHeight;
     tall = W < H || W <= 700;
     dpr = Math.min(devicePixelRatio || 1, 2) * sharp;
-    for (const c of [cv, logo]) {
-      c.width = Math.round(W * dpr);
-      c.height = Math.round(H * dpr);
-    }
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    // the logo is drawn by the graphics card and costs next to nothing, so it always gets every pixel
+    fine = Math.min(devicePixelRatio || 1, 2);
+    logo.width = Math.round(W * fine);
+    logo.height = Math.round(H * fine);
     const set = (i, a, hole) => {
       const [w, h] = a ? shape(a) : [W, H];
       Object.assign(worlds[i], { w, h, hole });
@@ -415,8 +414,6 @@
     return { i, x: x / n, y: y / n };
   };
 
-  const piece = canvas(2, 2).getContext("2d");
-  let frameOf, frameAt;
   // v is the world being drawn: scale s, camera x and y
   const at = (v, near = 0) => {
     // puts the brush on a layer in front of (near > 0) or behind the next screen
@@ -765,16 +762,7 @@
         if (!a || t <= 0) return box(0, 0, w.w, w.h, "#070708");
         cover(live, 0, 0, w.w, w.h);
         if (t >= 1) return;
-        if (live !== frameOf || live.currentTime !== frameAt) {
-          if (piece.canvas.width !== a) {
-            piece.canvas.width = a;
-            piece.canvas.height = b;
-          }
-          piece.drawImage(live, 0, 0);
-          frameOf = live;
-          frameAt = live.currentTime;
-        }
-        const film = piece.canvas;
+        const film = live;
         const ch = b,
           cwid = Math.min(a, (b * 16) / 9),
           ox = (a - cwid) / 2,
@@ -983,14 +971,14 @@
         gl.uniform1f(U.roll, roll);
         gl.uniform1f(U.sway, Math.sin(now / 3100) * 0.3);
         gl.uniform1f(U.alpha, alpha);
-        gl.uniform1f(U.size, s * dpr);
-        gl.uniform2f(U.mid, x * dpr, (H - y) * dpr);
+        gl.uniform1f(U.size, s * fine);
+        gl.uniform2f(U.mid, x * fine, (H - y) * fine);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
     };
-    pic.src = "orbit.webp";
+    pic.src = footage.small ? "orbit.small.webp" : "orbit.webp";
   }
 
   // ---- Words that stand still ----
@@ -1025,7 +1013,6 @@
       hush();
       if (again) return;
       b.setAttribute("aria-pressed", "true");
-      hindi.preload = "auto";
       const mine = (wanted = {});
       const sound = hindi
         .play()
@@ -1044,12 +1031,13 @@
   );
 
   // ---- Scroll to depth, and the loop ----
+  const scroll = glide(8, 0.05);
   let began,
     busy = 0,
-    pos = null,
+    rest = 0,
     lastT = 0,
     lastU = NaN,
-    footage = -1;
+    shown = -1;
   const depth = (y) => {
     if (y <= down) return { u: Math.min(y / unit, deep), back: 0 };
     const t = clamp((y - down) / up),
@@ -1060,7 +1048,7 @@
     requestAnimationFrame(frame);
     const want = clamp(scrollY - track.offsetTop, 0, track.offsetHeight - innerHeight),
       gap = now - lastT,
-      dt = Math.min(0.05, gap / 1000);
+      dt = Math.min(0.1, gap / 1000);
     lastT = now;
     began ??= now;
     if (document.hidden || track.getBoundingClientRect().bottom < -40) {
@@ -1070,18 +1058,16 @@
       logo.style.visibility = "hidden";
       return;
     }
-    pos = pos === null ? want : Math.abs(want - pos) < 0.3 ? want : pos + (want - pos) * (1 - Math.exp(-dt * 11));
-    const { u, back } = depth(pos),
+    const { u, back } = depth(scroll.follow(want, dt)),
       P = back ? P0b : P0a;
     if (!!back !== returning) route(!!back);
-    // A computer that can't keep up gets a slightly softer picture rather than a stuttering one.
-    if (u !== lastU && now - began > 2500) {
-      busy = gap > 28 ? busy + 1 : Math.max(0, busy - 0.5);
-      if (busy > 14 && sharp > 0.5) {
-        sharp *= 0.75;
-        busy = 0;
-        layout();
-      }
+    // A computer that can't keep up gets a slightly softer picture, but only once it stands still, where nobody sees it change.
+    rest = u === lastU ? rest + 1 : 0;
+    if (!rest && now - began > 2500) busy = gap > 28 ? busy + 1 : Math.max(0, busy - 0.5);
+    if (rest > 45 && busy > 20 && sharp > 0.6) {
+      sharp *= 0.75;
+      busy = 0;
+      layout();
     }
     // the film under the words follows the scroll; the others play while they are in view
     const step = Math.round(clamp((u - (worlds[3].at - 1.1)) / (worlds[3].leg + 1.1)) * (BRIDGE - 1));
@@ -1102,8 +1088,8 @@
       talk.v.currentTime * 13;
     const cam = camera(u),
       moved = u !== lastU || dirty;
-    if (moved || f !== footage) {
-      footage = f;
+    if (moved || f !== shown) {
+      shown = f;
       drawn.clear();
       let i = cam.i,
         v = { s: Math.exp(u - worlds[i].at), x: cam.x, y: cam.y };
@@ -1176,6 +1162,7 @@
   requestAnimationFrame(frame);
   // The clips are fetched one after another while the first words are read.
   addEventListener("load", async () => {
+    footage.sound(hindi, "media/scene-hindi.m4a").catch(() => {});
     for (const c of Object.values(clips)) await c.load();
   });
 })();

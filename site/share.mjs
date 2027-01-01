@@ -16,7 +16,7 @@ const temp = mkdtempSync(join(tmpdir(), "share-"));
 
 for (const [name, title, key] of all) {
   const shot = pictures[key];
-  const image = shot === "bridge" ? data(`${here}media/bridge/12.webp`, "image/webp") : shot ? data(`${here}../docs/images/${shot}.webp`, "image/webp") : data(`${here}orbit.webp`, "image/webp");
+  const image = shot === "bridge" ? data(`${here}media/bridge/23.webp`, "image/webp") : shot ? data(`${here}../docs/images/${shot}.webp`, "image/webp") : data(`${here}orbit.webp`, "image/webp");
   const place = shot === "bridge" ? "right:0;top:0;height:630px;width:700px;object-fit:cover;object-position:42% 0" : shot ? "left:560px;top:96px;width:1000px" : "right:-30px;top:5px;width:620px;mix-blend-mode:screen";
   writeFileSync(join(temp, "card.html"), `<!doctype html><meta charset="utf-8"><style>
     @font-face { font-family: Inter; font-weight: 400; src: url(${data(`${here}inter-regular.woff2`, "font/woff2")}); }

@@ -7,3 +7,7 @@ node_modules
 *.dmg
 *.deb
 *.rpm
+
+# The site's videos live on streamd.pages.dev. The build fetches them.
+/site/films
+/site/media/*.mp4

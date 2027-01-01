@@ -7,7 +7,7 @@
     { name: "Sintel", id: "sintel", at: 30, ratio: 2.347 },
     { name: "Big Buck Bunny", id: "bunny", at: 31, ratio: 16 / 9 },
     { name: "Cosmos Laundromat", id: "cosmos", at: 51, ratio: 2.388 },
-  ].map((f) => ({ ...f, src: `films/${f.id}.mp4`, still: `media/${f.id}.webp`, length: 90 }));
+  ].map((f) => ({ ...f, file: `films/${f.id}`, still: footage.picture(`card-${f.id}`), length: 90 }));
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const make = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -301,18 +301,16 @@
     clearTimeout(hide);
     hide = setTimeout(() => !video.paused && view.classList.remove("awake"), 2200);
   };
-  // The films are fetched whole, so skipping around works even from a server that can't send part of a file.
   const load = async (film) => {
-    if (!film.own && !film.blob)
-      film.blob = await fetch(film.src)
-        .then((r) => r.blob())
-        .then(URL.createObjectURL)
-        .catch(() => film.src);
-    if (now?.film === film) {
-      video.src = film.blob || film.src;
-      video.play().catch(() => {});
-    }
+    if (film.own) video.src = film.src;
+    else await footage.load(video, film.file);
+    if (now?.film === film) video.play().catch(() => {});
   };
+  // The film in the middle is fetched as soon as the pointer comes near, so a click plays it at once.
+  root.addEventListener(
+    "pointerenter",
+    () => cards[target].film?.file && footage.fetch(cards[target].film.file).catch(() => {}),
+  );
   function open(card) {
     if (now) return;
     now = card;

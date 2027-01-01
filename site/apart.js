@@ -138,22 +138,13 @@ const DATA = {
     lin = (x) => x;
   const seg = (p, a, b) => clamp((p - a) / (b - a)),
     win = (p, a, b, f = 0.22) => Math.min(seg(p, a, a + f), 1 - seg(p, b - f, b));
-  // Fetched whole, so winding the film back and forth works from any server.
-  const whole = (el, url) =>
-    fetch(url)
-      .then((r) => r.blob())
-      .then((b) => {
-        el.src = URL.createObjectURL(b);
-        el.load();
-      });
   const film = $("#film"),
     scrub = $("#scrub"),
     play = $("#play"),
     hindi = $("#hindi"),
     root = document.documentElement;
-  whole(scrub, "media/scene-scrub.mp4")
-    .then(() => Promise.all([whole(play, "media/scene.mp4"), whole(hindi, "media/scene-hindi.m4a")]))
-    .catch(() => {});
+  footage.sound(hindi, "media/scene-hindi.m4a").catch(() => {});
+  footage.load(scrub, "media/scene-scrub").then(() => footage.load(play, "media/scene"));
   const TONE = ["#9a6b3d", "#46708f", "#64784f"]; // his amber light, her blue jacket, the trees by the canal
   const A = 9.99,
     B = 13.17,
@@ -186,25 +177,47 @@ const DATA = {
       else if (play.ended || play.currentTime > 29.8) play.currentTime = 0;
       film.classList.add("playing");
       hindi.currentTime = play.currentTime;
-      for (const m of [play, hindi])
+      const go = (m) =>
         m.play().catch((e) => {
           if (e.name !== "AbortError") stop();
         });
+      go(play);
+      go(hindi);
+      // The click lets the sound play. It is then held until the picture really moves.
+      const from = play.currentTime,
+        turn = (held = {});
+      hindi.pause();
+      const wait = () => {
+        if (held !== turn || !lang) return;
+        if (play.seeking || play.currentTime < from + 0.04) return requestAnimationFrame(wait);
+        held = null;
+        hindi.currentTime = play.currentTime;
+        go(hindi);
+      };
+      wait();
     }
     subsOff();
     wake();
   }
+  let jumped = 0,
+    jump = 0.1,
+    held = null;
   function sync() {
     // nudge whichever track is silent, so the correction is never heard
     const lead = lang === "hi" ? hindi : play,
       tail = lead === play ? hindi : play,
       d = lead.currentTime - tail.currentTime;
-    if (tail.seeking || lead.seeking) return;
+    if (tail.seeking || lead.seeking || held) return;
     if (tail.paused && !tail.ended) tail.play().catch(() => {});
-    if (Math.abs(d) > 0.09) {
-      tail.currentTime = lead.currentTime;
+    // A small gap closes by running a little faster or slower. Only a big one is worth a jump, which lands
+    // as far ahead as the last one took, and isn't repeated before it had time to settle.
+    const now = performance.now();
+    if (Math.abs(d) > 1 && now - jumped > 4000) {
+      jumped = now;
+      tail.addEventListener("seeked", () => (jump = Math.min(0.5, (performance.now() - now) / 1000)), { once: true });
+      tail.currentTime = lead.currentTime + jump;
       tail.playbackRate = 1;
-    } else tail.playbackRate = Math.abs(d) > 0.015 ? 1 + clamp(d * 2, -0.15, 0.15) : 1;
+    } else tail.playbackRate = Math.abs(d) > 0.02 ? 1 + clamp(d * 1.5, -0.3, 0.3) : 1;
     lead.playbackRate = 1;
   }
   btns.forEach((b) => b.addEventListener("click", () => start(b.dataset.lang)));
@@ -797,13 +810,13 @@ const DATA = {
   }
   let tick = 0,
     before = 0;
+  const scroll = glide(8, 0.0001);
   const target = () => clamp(scrollY / (H * UNIT), 0, END);
   function loop(now) {
     const dt = clamp((now - before) / 1000, 0, 0.05),
       to = target();
     before = now;
-    pos += (to - pos) * (1 - Math.exp(-dt * 11));
-    if (Math.abs(to - pos) < 0.0006) pos = to;
+    pos = scroll.follow(to, dt);
     if (lang) {
       sync();
       if ($("#run").getBoundingClientRect().bottom < H * 0.6) stop();
@@ -841,7 +854,7 @@ const DATA = {
     lastW = innerWidth;
     lastH = $("#pin").clientHeight;
     layout();
-    pos = target();
+    pos = scroll.jump(target());
     wake();
   };
   addEventListener("resize", relayout);
